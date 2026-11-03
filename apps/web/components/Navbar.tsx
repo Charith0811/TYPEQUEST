@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -15,43 +15,24 @@ import {
   Moon,
   Volume2,
   VolumeX,
+  LogIn,
 } from 'lucide-react';
-import { DataService } from '@/lib/data-service';
-import { Profile, UserSettings, calculateLevel, getLevelProgress } from '@typequest/shared';
+import { useAuth } from '@/lib/auth-context';
+import { getLevelProgress } from '@typequest/shared';
 
 export function Navbar() {
   const pathname = usePathname();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [settings, setSettings] = useState<UserSettings | null>(null);
-
-  useEffect(() => {
-    DataService.getProfile().then(setProfile);
-    DataService.getUserSettings().then((s) => {
-      setSettings(s);
-      if (s.theme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-    });
-  }, [pathname]);
+  const { user, profile, settings, updateSettings, isLoading } = useAuth();
 
   const toggleTheme = async () => {
     if (!settings) return;
     const newTheme = settings.theme === 'dark' ? 'light' : 'dark';
-    const updated = await DataService.updateUserSettings({ theme: newTheme });
-    setSettings(updated);
-    if (newTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    await updateSettings({ theme: newTheme });
   };
 
   const toggleSound = async () => {
     if (!settings) return;
-    const updated = await DataService.updateUserSettings({ sound_enabled: !settings.sound_enabled });
-    setSettings(updated);
+    await updateSettings({ sound_enabled: !settings.sound_enabled });
   };
 
   const levelInfo = profile ? getLevelProgress(profile.total_xp) : null;
@@ -108,7 +89,10 @@ export function Navbar() {
           {profile && (
             <>
               {/* Streak Badge */}
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold" title="Current Daily Streak">
+              <div
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold"
+                title="Current Daily Streak"
+              >
                 <Flame className="h-4 w-4 text-amber-400 animate-pulse" />
                 <span>{profile.current_streak}</span>
               </div>
@@ -135,7 +119,11 @@ export function Navbar() {
             className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
             title={settings?.sound_enabled ? 'Mute typing sounds' : 'Enable typing sounds'}
           >
-            {settings?.sound_enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 text-rose-400" />}
+            {settings?.sound_enabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-rose-400" />
+            )}
           </button>
 
           {/* Theme Toggle */}
@@ -148,21 +136,35 @@ export function Navbar() {
           </button>
 
           {/* Settings / Profile Link */}
-          <Link
-            href="/settings"
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
-            title="Settings"
-          >
-            <Settings className="h-4 w-4" />
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/settings"
+                className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
+                title="Settings"
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
 
-          <Link href="/profile" className="flex items-center gap-2 pl-2">
-            <img
-              src={profile?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=128&h=128&fit=crop&crop=faces'}
-              alt="Profile"
-              className="h-8 w-8 rounded-full border border-indigo-500/40 object-cover ring-2 ring-indigo-500/20"
-            />
-          </Link>
+              <Link href="/profile" className="flex items-center gap-2 pl-2" title={profile?.display_name || profile?.username || 'Profile'}>
+                <img
+                  src={
+                    profile?.avatar_url ||
+                    `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(profile?.username || 'typist')}`
+                  }
+                  alt={profile?.username || 'Profile'}
+                  className="h-8 w-8 rounded-full border border-indigo-500/40 object-cover ring-2 ring-indigo-500/20"
+                />
+              </Link>
+            </>
+          ) : !isLoading ? (
+            <Link
+              href="/login"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition-colors"
+            >
+              <LogIn className="h-3.5 w-3.5" /> Sign In
+            </Link>
+          ) : null}
         </div>
       </div>
     </header>

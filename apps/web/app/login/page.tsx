@@ -21,30 +21,26 @@ export default function LoginPage() {
     const supabase = createClient();
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
 
       if (authError) {
-        // If not connected to real backend, allow demo login
-        if (authError.message.includes('FetchError') || authError.message.includes('Failed to fetch') || authError.message.includes('Invalid API key')) {
-          router.push('/dashboard');
-          return;
-        }
-        setError(authError.message);
+        setError(authError.message || 'Invalid email or password.');
         setLoading(false);
         return;
       }
 
-      router.push('/dashboard');
-    } catch {
-      // Demo instant pass-through
-      router.push('/dashboard');
+      if (data.session) {
+        router.push('/dashboard');
+      } else {
+        setError('Unable to initialize session. Please check your credentials.');
+        setLoading(false);
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Failed to authenticate. Please check your connection.');
+      setLoading(false);
     }
-  };
-
-  const handleDemoSignIn = () => {
-    router.push('/dashboard');
   };
 
   return (
@@ -111,21 +107,14 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-colors"
+              className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-colors disabled:opacity-50"
             >
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 
           <div className="mt-6 pt-6 border-t border-slate-800 text-center">
-            <button
-              onClick={handleDemoSignIn}
-              className="w-full rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 py-2.5 text-xs font-bold text-indigo-300 transition-colors"
-            >
-              Continue as Instant Demo Typist
-            </button>
-
-            <p className="text-xs text-slate-400 mt-4">
+            <p className="text-xs text-slate-400">
               Don&apos;t have an account?{' '}
               <Link href="/signup" className="font-bold text-indigo-400 hover:text-indigo-300">
                 Sign up

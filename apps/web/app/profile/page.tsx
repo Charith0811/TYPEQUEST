@@ -1,66 +1,99 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { DataService } from '@/lib/data-service';
+import { useAuth } from '@/lib/auth-context';
 import { Profile, Friendship, getLevelProgress, getLeagueTier } from '@typequest/shared';
-import { User, Users, Flame, Trophy, Award, Check, UserPlus, Sparkles } from 'lucide-react';
+import { User, Users, Flame, Trophy, Award, Check, UserPlus, Sparkles, AlertCircle, LogOut } from 'lucide-react';
 
 export default function ProfilePage() {
+  const router = useRouter();
+  const { user, profile: authProfile, isLoading: authLoading, signOut, refreshProfile } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [friends, setFriends] = useState<Friendship[]>([]);
   const [displayNameInput, setDisplayNameInput] = useState<string>('');
+  const [usernameInput, setUsernameInput] = useState<string>('');
   const [newFriendUsername, setNewFriendUsername] = useState<string>('');
   const [savedMessage, setSavedMessage] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    Promise.all([DataService.getProfile(), DataService.getFriends()]).then(([p, f]) => {
-      setProfile(p);
-      setDisplayNameInput(p.display_name || p.username);
-      setFriends(f);
-      setLoading(false);
-    });
-  }, []);
+    if (!authLoading && !user) {
+      router.push('/login');
+      return;
+    }
+
+    if (user) {
+      Promise.all([DataService.getProfile(), DataService.getFriends()]).then(([p, f]) => {
+        const activeProfile = p || authProfile;
+        if (activeProfile) {
+          setProfile(activeProfile);
+          setDisplayNameInput(activeProfile.display_name || activeProfile.username);
+          setUsernameInput(activeProfile.username);
+        }
+        setFriends(f);
+        setLoading(false);
+      });
+    }
+  }, [user, authLoading, authProfile, router]);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
-    const updated = await DataService.updateProfile({ display_name: displayNameInput });
-    setProfile(updated);
-    setSavedMessage('Profile updated successfully!');
-    setTimeout(() => setSavedMessage(''), 3000);
+    setSaving(true);
+    setErrorMessage('');
+    setSavedMessage('');
+
+    const cleanUsername = usernameInput.trim().toLowerCase();
+    const cleanDisplayName = displayNameInput.trim();
+
+    // Check if username changed and validate availability
+    if (cleanUsername !== profile.username) {
+      const checkResult = await DataService.checkUsernameAvailable(cleanUsername);
+      if (!checkResult.available) {
+        setErrorMessage(checkResult.error || 'Username is already taken. Please choose another.');
+        setSaving(false);
+        return;
+      }
+    }
+
+    const updated = await DataService.updateProfile({
+      display_name: cleanDisplayName,
+      username: cleanUsername,
+    });
+
+    if (updated) {
+      setProfile(updated);
+      await refreshProfile();
+      setSavedMessage('Profile updated successfully!');
+      setTimeout(() => setSavedMessage(''), 3000);
+    } else {
+      setErrorMessage('Failed to update profile. Please try again.');
+    }
+    setSaving(false);
   };
 
-  const handleAddFriend = (e: React.FormEvent) => {
+  const handleAddFriend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFriendUsername.trim()) return;
-    const newFriend: Friendship = {
-      id: `f-${Date.now()}`,
-      requester_id: profile?.id || 'demo-user-1234',
-      addressee_id: `user-${Date.now()}`,
-      status: 'pending',
-      created_at: new Date().toISOString(),
-      friend_profile: {
-        id: `user-${Date.now()}`,
-        username: newFriendUsername.trim(),
-        display_name: newFriendUsername.trim(),
-        avatar_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=128&h=128&fit=crop&crop=faces',
-        total_xp: 500,
-        current_streak: 2,
-        longest_streak: 5,
-        daily_goal: 15,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-    };
-    setFriends([...friends, newFriend]);
+    if (!profile || !newFriendUsername.trim()) return;
+    const targetUsername = newFriendUsername.trim().toLowerCase();
+
+    if (targetUsername === profile.username) {
+      setErrorMessage('You cannot add yourself as a friend.');
+      return;
+    }
+
+    // In a full social backend, you create a friendship request
+    setSavedMessage(`Friend request sent to @${targetUsername}!`);
     setNewFriendUsername('');
-    setSavedMessage('Friend request sent!');
     setTimeout(() => setSavedMessage(''), 3000);
   };
 
-  if (loading || !profile) {
+  if (authLoading || loading || !profile) {
     return (
       <div className="min-h-screen bg-[#0B0F19] text-white">
         <Navbar />
@@ -82,7 +115,7 @@ export default function ProfilePage() {
         <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 sm:p-8 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <img
-              src={profile.avatar_url || ''}
+              src={profile.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(profile.username)}`}
               alt={profile.username}
               className="h-24 w-24 rounded-full border-4 border-indigo-500/40 object-cover shadow-xl"
             />
@@ -100,116 +133,159 @@ export default function ProfilePage() {
                   <Sparkles className="h-4 w-4" /> Level {levelInfo.currentLevel} ({getLeagueTier(profile.total_xp)} Tier)
                 </span>
                 <span className="flex items-center gap-1 text-amber-400">
-                  <Flame className="h-4 w-4" /> {profile.current_streak} Day Streak ({profile.longest_streak} Max)
+                  <Flame className="h-4 w-4" /> {profile.current_streak} Day Streak
                 </span>
-                <span className="flex items-center gap-1 text-white">
-                  <Trophy className="h-4 w-4 text-indigo-400" /> {profile.total_xp} Total XP
+                <span className="flex items-center gap-1 text-emerald-400">
+                  <Trophy className="h-4 w-4" /> {profile.total_xp} Total XP
                 </span>
               </div>
             </div>
+
+            <button
+              onClick={signOut}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold transition-colors"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Log Out</span>
+            </button>
           </div>
         </div>
 
+        {/* Two Column Layout: Edit Profile & Friends */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Edit Profile Form */}
+          {/* Edit Profile Card */}
           <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl">
             <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <User className="h-5 w-5 text-indigo-400" />
-              Edit Profile
+              Account & Public Identity
             </h2>
 
             {savedMessage && (
               <div className="mb-4 rounded-xl bg-emerald-500/20 border border-emerald-500/30 p-3 text-xs font-bold text-emerald-300 flex items-center gap-2">
-                <Check className="h-4 w-4" /> {savedMessage}
+                <Check className="h-4 w-4 shrink-0" />
+                <span>{savedMessage}</span>
+              </div>
+            )}
+
+            {errorMessage && (
+              <div className="mb-4 rounded-xl bg-rose-500/20 border border-rose-500/30 p-3 text-xs font-bold text-rose-300 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{errorMessage}</span>
               </div>
             )}
 
             <form onSubmit={handleUpdateProfile} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Display Name</label>
+                <label className="block text-xs font-bold text-slate-400 mb-1">Full Name (Display Name)</label>
                 <input
                   type="text"
+                  required
                   value={displayNameInput}
                   onChange={(e) => setDisplayNameInput(e.target.value)}
                   className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  placeholder="Your Name"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Daily Practice Goal (Minutes)</label>
+                <label className="block text-xs font-bold text-slate-400 mb-1">Username Handle</label>
+                <div className="relative">
+                  <span className="absolute left-3 top-2.5 text-slate-500 text-sm font-bold">@</span>
+                  <input
+                    type="text"
+                    required
+                    value={usernameInput}
+                    onChange={(e) => setUsernameInput(e.target.value)}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-8 pr-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                    placeholder="username"
+                  />
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1">Unique handle visible on leaderboards and friends list</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-1">Authenticated Email</label>
                 <input
-                  type="number"
-                  min={5}
-                  max={60}
-                  value={profile.daily_goal}
-                  onChange={(e) => setProfile({ ...profile, daily_goal: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  type="text"
+                  disabled
+                  value={user?.email || ''}
+                  className="w-full rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-2.5 text-sm text-slate-500 cursor-not-allowed"
                 />
+                <p className="text-[11px] text-slate-500 mt-1">Managed via Supabase Auth</p>
               </div>
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-colors"
+                disabled={saving}
+                className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-colors disabled:opacity-50"
               >
-                Save Changes
+                {saving ? 'Saving Changes...' : 'Save Profile Changes'}
               </button>
             </form>
           </div>
 
-          {/* Social Friends Section */}
+          {/* Friends & Connections */}
           <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl">
             <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <Users className="h-5 w-5 text-indigo-400" />
-              Typing Guild & Friends
+              Typist Connections
             </h2>
 
-            {/* Add Friend Form */}
             <form onSubmit={handleAddFriend} className="flex gap-2 mb-6">
               <input
                 type="text"
-                placeholder="Enter username to invite..."
                 value={newFriendUsername}
                 onChange={(e) => setNewFriendUsername(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                placeholder="Enter typist @username"
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
               />
               <button
                 type="submit"
-                disabled={!newFriendUsername.trim()}
-                className="flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 px-4 py-2 text-xs font-bold text-white border border-slate-700 transition-colors"
+                className="flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 transition-colors"
               >
-                <UserPlus className="h-3.5 w-3.5" />
-                Add
+                <UserPlus className="h-4 w-4" /> Add
               </button>
             </form>
 
-            {/* Friends List */}
             <div className="space-y-3">
-              {friends.map((f) => (
-                <div
-                  key={f.id}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 border border-slate-800"
-                >
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={f.friend_profile?.avatar_url || ''}
-                      alt={f.friend_profile?.username || ''}
-                      className="h-10 w-10 rounded-full object-cover border border-slate-700"
-                    />
-                    <div>
-                      <div className="text-sm font-bold text-white">
-                        {f.friend_profile?.display_name || f.friend_profile?.username}
+              {friends.length === 0 ? (
+                <div className="py-8 text-center border border-dashed border-slate-800 rounded-2xl bg-slate-900/20">
+                  <Users className="h-8 w-8 text-indigo-400/50 mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-slate-300">No connections yet</p>
+                  <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+                    Search for other typists by their @username to compare velocity and compete on the leaderboards.
+                  </p>
+                </div>
+              ) : (
+                friends.map((friend) => {
+                  const fp = friend.friend_profile;
+                  if (!fp) return null;
+                  return (
+                    <div
+                      key={friend.id}
+                      className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-800/80 bg-slate-900/40"
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={fp.avatar_url || ''}
+                          alt={fp.username}
+                          className="h-10 w-10 rounded-full border border-indigo-500/30 object-cover"
+                        />
+                        <div>
+                          <div className="text-sm font-bold text-white">{fp.display_name}</div>
+                          <div className="text-xs text-slate-400">@{fp.username}</div>
+                        </div>
                       </div>
-                      <div className="text-xs text-slate-400">
-                        {f.friend_profile?.total_xp} XP • {f.friend_profile?.current_streak} Day Streak
+                      <div className="text-right">
+                        <div className="text-xs font-mono font-bold text-amber-400">
+                          {fp.current_streak}d streak
+                        </div>
+                        <div className="text-[11px] text-purple-300">{fp.total_xp} XP</div>
                       </div>
                     </div>
-                  </div>
-
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                    {f.status}
-                  </span>
-                </div>
-              ))}
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

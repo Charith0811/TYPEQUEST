@@ -33,7 +33,12 @@ const STAGE_ICONS: Record<string, any> = {
   ShieldCheck,
 };
 
+import { useAuth } from '@/lib/auth-context';
+import { useRouter } from 'next/navigation';
+
 export default function LearnPage() {
+  const router = useRouter();
+  const { user, profile: authProfile, isLoading: authLoading } = useAuth();
   const [courses, setCourses] = useState<typeof SEED_COURSES>(SEED_COURSES);
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -41,19 +46,26 @@ export default function LearnPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      DataService.getCurriculum(),
-      DataService.getLessonProgress(),
-      DataService.getProfile(),
-    ]).then(([c, p, prof]) => {
-      setCourses(c);
-      setProgress(p);
-      setProfile(prof);
-      setLoading(false);
-    });
-  }, []);
+    if (!authLoading && !user) {
+      router.push('/login');
+      return;
+    }
 
-  if (loading || !profile) {
+    if (user) {
+      Promise.all([
+        DataService.getCurriculum(),
+        DataService.getLessonProgress(),
+        DataService.getProfile(),
+      ]).then(([c, p, prof]) => {
+        setCourses(c);
+        setProgress(p);
+        setProfile(prof || authProfile);
+        setLoading(false);
+      });
+    }
+  }, [user, authLoading, authProfile, router]);
+
+  if (authLoading || loading || !profile) {
     return (
       <div className="min-h-screen bg-[#0B0F19] text-white">
         <Navbar />

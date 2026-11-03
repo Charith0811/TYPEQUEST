@@ -1,24 +1,42 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { DataService } from '@/lib/data-service';
+import { useAuth } from '@/lib/auth-context';
 import { UserSettings } from '@typequest/shared';
 import { Settings as SettingsIcon, Volume2, Monitor, Keyboard, Check } from 'lucide-react';
 import { AudioPlayer } from '@/lib/audio-player';
 
 export default function SettingsPage() {
+  const router = useRouter();
+  const { user, settings: authSettings, updateSettings: updateAuthSettings, isLoading: authLoading } = useAuth();
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    DataService.getUserSettings().then(setSettings);
-  }, []);
+    if (!authLoading && !user) {
+      router.push('/login');
+      return;
+    }
+
+    if (user) {
+      DataService.getUserSettings().then((s) => {
+        setSettings(s || authSettings);
+      });
+    }
+  }, [user, authLoading, authSettings, router]);
 
   const update = async (patch: Partial<UserSettings>) => {
     if (!settings) return;
-    const updated = await DataService.updateUserSettings(patch);
-    setSettings(updated);
+    const updated = await updateAuthSettings(patch);
+    if (updated) {
+      setSettings(updated);
+    } else {
+      const fallback = await DataService.updateUserSettings(patch);
+      if (fallback) setSettings(fallback);
+    }
 
     if (patch.theme) {
       if (patch.theme === 'dark') {
