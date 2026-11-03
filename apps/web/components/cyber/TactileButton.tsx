@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export interface TactileButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'success' | 'amber' | 'dark' | 'ghost';
@@ -10,6 +11,7 @@ export interface TactileButtonProps extends React.ButtonHTMLAttributes<HTMLButto
   icon?: React.ReactNode;
   href?: string;
   fullWidth?: boolean;
+  isLoading?: boolean;
 }
 
 export function TactileButton({
@@ -22,11 +24,14 @@ export function TactileButton({
   fullWidth = false,
   className = '',
   disabled,
+  isLoading = false,
   onClick,
   ...props
 }: TactileButtonProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   const baseClasses =
-    'btn-tactile rounded-xl font-headline tracking-wide uppercase transition-all duration-100 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+    'relative group btn-tactile rounded-xl font-headline tracking-wide uppercase transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none select-none overflow-hidden';
 
   const sizeClasses = {
     sm: 'text-xs px-3.5 py-2 min-h-[38px]',
@@ -36,23 +41,41 @@ export function TactileButton({
 
   const variantClasses = {
     primary:
-      'btn-tactile-primary text-white shadow-tactile-primary active:shadow-tactile-primary-active',
+      'btn-tactile-primary text-white shadow-tactile-primary active:shadow-tactile-primary-active hover:shadow-[0_0_25px_rgba(128,131,255,0.45)]',
     success:
-      'btn-tactile-success text-white shadow-tactile-success active:shadow-tactile-success-active',
+      'btn-tactile-success text-white shadow-tactile-success active:shadow-tactile-success-active hover:shadow-[0_0_25px_rgba(78,222,163,0.45)]',
     amber:
-      'btn-tactile-amber text-slate-950 font-black shadow-tactile-amber active:shadow-tactile-amber-active',
+      'btn-tactile-amber text-slate-950 font-black shadow-tactile-amber active:shadow-tactile-amber-active hover:shadow-[0_0_25px_rgba(255,185,95,0.45)]',
     dark:
-      'btn-tactile-dark text-on-surface bg-surface-container shadow-tactile-dark active:shadow-tactile-dark-active border border-white/10 hover:border-primary/40',
+      'btn-tactile-dark text-on-surface bg-surface-container shadow-tactile-dark active:shadow-tactile-dark-active border border-white/10 hover:border-primary/40 hover:bg-surface-container-high',
     ghost:
       'bg-transparent hover:bg-surface-container-high text-on-surface border border-white/10 active:translate-y-0.5',
   }[variant];
 
   const widthClass = fullWidth ? 'w-full' : '';
 
+  const motionProps = shouldReduceMotion
+    ? {}
+    : {
+        whileHover: disabled || isLoading ? undefined : { scale: 1.02 },
+        whileTap: disabled || isLoading ? undefined : { scale: 0.98, y: 2 },
+        transition: { type: 'spring' as const, stiffness: 450, damping: 25 },
+      };
+
   const content = (
     <>
-      {icon && <span className="shrink-0">{icon}</span>}
-      <span>{children}</span>
+      {isLoading ? (
+        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
+      ) : icon ? (
+        <span className="shrink-0 transition-transform duration-200 group-hover:scale-110">
+          {icon}
+        </span>
+      ) : null}
+
+      <span className="relative z-10 flex items-center gap-1">
+        {children}
+      </span>
+
       {badge && (
         <span className="ml-1.5 px-2 py-0.5 rounded-md text-[10px] font-metric font-bold uppercase tracking-wider bg-black/30 border border-white/20 text-white/90">
           {badge}
@@ -61,25 +84,28 @@ export function TactileButton({
     </>
   );
 
-  if (href && !disabled) {
+  if (href && !disabled && !isLoading) {
     return (
-      <Link
-        href={href}
-        className={`${baseClasses} ${sizeClasses} ${variantClasses} ${widthClass} ${className}`}
-      >
-        {content}
-      </Link>
+      <motion.div {...motionProps} className={fullWidth ? 'w-full' : 'inline-block'}>
+        <Link
+          href={href}
+          className={`${baseClasses} ${sizeClasses} ${variantClasses} ${widthClass} ${className}`}
+        >
+          {content}
+        </Link>
+      </motion.div>
     );
   }
 
   return (
-    <button
+    <motion.button
+      {...motionProps}
       className={`${baseClasses} ${sizeClasses} ${variantClasses} ${widthClass} ${className}`}
-      disabled={disabled}
+      disabled={disabled || isLoading}
       onClick={onClick}
-      {...props}
+      {...(props as any)}
     >
       {content}
-    </button>
+    </motion.button>
   );
 }

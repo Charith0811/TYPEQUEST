@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 import { getLevelProgress } from '@typequest/shared';
 import { TypingResult } from '@typequest/typing-engine';
@@ -45,13 +46,28 @@ export function Navbar() {
   const { user, profile, settings, updateSettings, isLoading } = useAuth();
   const [currentTheme, setCurrentTheme] = useState<'dark' | 'light'>('dark');
   const [activeModal, setActiveModal] = useState<'completed' | 'levelup' | 'achievement' | 'streak' | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const isDark = document.documentElement.classList.contains('dark');
       setCurrentTheme(isDark ? 'dark' : 'light');
     }
   }, [settings]);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   const toggleTheme = async () => {
     const isDark = document.documentElement.classList.contains('dark');
@@ -94,39 +110,52 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0b0f19]/95 backdrop-blur-xl shadow-lg">
+      <header
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? 'border-b border-primary/20 bg-[#0b0f19]/95 backdrop-blur-2xl shadow-[0_4px_30px_rgba(0,0,0,0.8)]'
+            : 'border-b border-white/5 bg-[#0b0f19]/80 backdrop-blur-xl'
+        }`}
+      >
         {/* Main Navbar Row */}
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-6 py-2.5">
-          {/* Left: Brand Logo & Main Nav */}
+          {/* Left: Brand Logo & Main Nav with animated sliding indicator */}
           <div className="flex items-center gap-4 lg:gap-6">
             <TypeQuestLogo size="md" href="/dashboard" />
 
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-1 relative">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all duration-100 ${
+                    className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-colors duration-150 ${
                       isActive
-                        ? 'btn-tactile-primary text-white shadow-tactile-primary'
-                        : 'text-on-surface-variant hover:text-white hover:bg-surface-container'
+                        ? 'text-white'
+                        : 'text-on-surface-variant hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-base">{link.icon}</span>
-                    <span>{link.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeNavTab"
+                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                        className="absolute inset-0 rounded-xl btn-tactile-primary shadow-tactile-primary -z-10"
+                      />
+                    )}
+                    <span className="material-symbols-outlined text-base relative z-10">{link.icon}</span>
+                    <span className="relative z-10">{link.label}</span>
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          {/* Center / Stitch Screens Switcher (Directly matching Stitch Header in screenshots) */}
+          {/* Center / Stitch Screens Switcher */}
           <div className="hidden xl:flex items-center gap-1 bg-[#121726] border border-white/10 p-1 rounded-2xl shadow-inner">
             <button
               onClick={() => setActiveModal('completed')}
-              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeModal === 'completed'
                   ? 'btn-tactile-primary text-white shadow-tactile-primary'
                   : 'text-on-surface-variant hover:text-white hover:bg-white/5'
@@ -137,7 +166,7 @@ export function Navbar() {
 
             <button
               onClick={() => setActiveModal('levelup')}
-              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeModal === 'levelup'
                   ? 'btn-tactile-primary text-white shadow-tactile-primary'
                   : 'text-on-surface-variant hover:text-white hover:bg-white/5'
@@ -159,7 +188,7 @@ export function Navbar() {
 
             <button
               onClick={() => setActiveModal('achievement')}
-              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeModal === 'achievement'
                   ? 'btn-tactile-primary text-white shadow-tactile-primary'
                   : 'text-on-surface-variant hover:text-white hover:bg-white/5'
@@ -170,7 +199,7 @@ export function Navbar() {
 
             <button
               onClick={() => setActiveModal('streak')}
-              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeModal === 'streak'
                   ? 'btn-tactile-primary text-white shadow-tactile-primary'
                   : 'text-on-surface-variant hover:text-white hover:bg-white/5'
@@ -187,7 +216,7 @@ export function Navbar() {
                 {/* Streak Pill */}
                 <button
                   onClick={() => setActiveModal('streak')}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-white/10 hover:border-tertiary/50 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-white/10 hover:border-tertiary/50 transition-colors cursor-pointer active:scale-95"
                   title="View Daily Streak Protocol"
                 >
                   <span className="material-symbols-outlined text-tertiary text-base animate-pulse">
@@ -215,7 +244,7 @@ export function Navbar() {
                     <span>LVL {levelInfo.currentLevel}</span>
                     <div className="w-12 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-primary-container rounded-full transition-all"
+                        className="h-full bg-primary-container rounded-full transition-all duration-500"
                         style={{ width: `${levelInfo.progressPercent}%` }}
                       />
                     </div>
@@ -227,7 +256,7 @@ export function Navbar() {
             {/* Sound Toggle */}
             <button
               onClick={toggleSound}
-              className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+              className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors active:scale-95"
               title={settings?.sound_enabled ? 'Mute audio' : 'Enable audio'}
             >
               <span className="material-symbols-outlined text-lg">
@@ -238,7 +267,7 @@ export function Navbar() {
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+              className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors active:scale-95"
               title={currentTheme === 'dark' ? 'Light Theme' : 'Dark Theme'}
             >
               <span className="material-symbols-outlined text-lg">
@@ -251,7 +280,7 @@ export function Navbar() {
               <>
                 <Link
                   href="/settings"
-                  className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+                  className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors active:scale-95"
                   title="System Settings"
                 >
                   <span className="material-symbols-outlined text-lg">tune</span>
@@ -262,7 +291,7 @@ export function Navbar() {
                   className="flex items-center pl-1"
                   title={profile?.display_name || profile?.username || 'Profile'}
                 >
-                  <div className="w-8 h-8 rounded-xl bg-surface-container-high border border-primary/40 flex items-center justify-center font-metric text-xs font-bold text-primary">
+                  <div className="w-8 h-8 rounded-xl bg-surface-container-high border border-primary/40 flex items-center justify-center font-metric text-xs font-bold text-primary hover:scale-105 transition-transform">
                     {profile?.display_name?.charAt(0).toUpperCase() ||
                       profile?.username?.charAt(0).toUpperCase() ||
                       'U'}
@@ -277,6 +306,17 @@ export function Navbar() {
                 Sign In
               </Link>
             ) : null}
+
+            {/* Mobile Menu Hamburger Toggle */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+              aria-label="Toggle Navigation Menu"
+            >
+              <span className="material-symbols-outlined text-xl">
+                {isMobileMenuOpen ? 'close' : 'menu'}
+              </span>
+            </button>
           </div>
         </div>
 
@@ -333,50 +373,92 @@ export function Navbar() {
             Daily Streak
           </button>
         </div>
+
+        {/* Animated Mobile Navigation Drawer */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' }}
+              className="lg:hidden border-t border-white/10 bg-[#0b0f19] px-4 py-4 overflow-hidden shadow-2xl"
+            >
+              <div className="grid grid-cols-2 gap-2">
+                {navLinks.map((link) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={`flex items-center gap-2 px-3 py-2.5 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+                        isActive
+                          ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                          : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-white/5'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-base">{link.icon}</span>
+                      <span>{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* 1. Level Completed Screen Overlay */}
-      {activeModal === 'completed' && (
-        <LevelCompletedModal
-          result={sampleResult}
-          xpAwarded={475}
-          onRetry={() => setActiveModal(null)}
-          nextLessonHref="/learn"
-          lessonTitle="NEON MATRIX PROTOCOL"
-          levelNumber={24}
-        />
-      )}
+      {/* 1. Level Completed Screen Overlay with AnimatePresence */}
+      <AnimatePresence>
+        {activeModal === 'completed' && (
+          <LevelCompletedModal
+            result={sampleResult}
+            xpAwarded={475}
+            onRetry={() => setActiveModal(null)}
+            nextLessonHref="/learn"
+            lessonTitle="NEON MATRIX PROTOCOL"
+            levelNumber={24}
+          />
+        )}
+      </AnimatePresence>
 
-      {/* 2. Level Up Screen Overlay */}
-      {activeModal === 'levelup' && (
-        <LevelUpModal
-          level={19}
-          levelTitle="CYBER VELOCITY WIZARD"
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      {/* 2. Level Up Screen Overlay with AnimatePresence */}
+      <AnimatePresence>
+        {activeModal === 'levelup' && (
+          <LevelUpModal
+            level={19}
+            levelTitle="CYBER VELOCITY WIZARD"
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+      </AnimatePresence>
 
-      {/* 3. Achievement Unlock Screen Overlay */}
-      {activeModal === 'achievement' && (
-        <AchievementModal
-          title="SPEED OF LIGHT"
-          description="Sustained triple-digit typing velocity for over 60 seconds with 100% precision. The neural core has recognized your mastery over the tactile plane."
-          tier="LEGENDARY ACHIEVEMENT • TIER IV"
-          xpReward={500}
-          gemsReward={150}
-          titleUnlocked="Hypersonic Typist"
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      {/* 3. Achievement Unlock Screen Overlay with AnimatePresence */}
+      <AnimatePresence>
+        {activeModal === 'achievement' && (
+          <AchievementModal
+            title="SPEED OF LIGHT"
+            description="Sustained triple-digit typing velocity for over 60 seconds with 100% precision. The neural core has recognized your mastery over the tactile plane."
+            tier="LEGENDARY ACHIEVEMENT • TIER IV"
+            xpReward={500}
+            gemsReward={150}
+            titleUnlocked="Hypersonic Typist"
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+      </AnimatePresence>
 
-      {/* 4. Daily Streak Celebration Screen Overlay */}
-      {activeModal === 'streak' && (
-        <StreakModal
-          streakDays={profile?.current_streak ? Math.max(15, profile.current_streak) : 15}
-          streakFreezeActive={true}
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      {/* 4. Daily Streak Celebration Screen Overlay with AnimatePresence */}
+      <AnimatePresence>
+        {activeModal === 'streak' && (
+          <StreakModal
+            streakDays={profile?.current_streak ? Math.max(15, profile.current_streak) : 15}
+            streakFreezeActive={true}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

@@ -14,6 +14,12 @@ import { LevelUpModal } from '@/components/cyber/LevelUpModal';
 import { AchievementModal } from '@/components/cyber/AchievementModal';
 import { StreakModal } from '@/components/cyber/StreakModal';
 import { TypingResult } from '@typequest/typing-engine';
+import { PageTransition } from '@/components/animation/PageTransition';
+import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/animation/ScrollReveal';
+import { CountUp } from '@/components/animation/CountUp';
+import { TactileTiltCard } from '@/components/animation/TactileTiltCard';
+import { BackToTop } from '@/components/animation/BackToTop';
+import { CyberVideoHero } from '@/components/animation/CyberVideoHero';
 
 const sampleResult: TypingResult = {
   metrics: {
@@ -109,7 +115,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 w-full flex-1">
+      <PageTransition className="mx-auto max-w-7xl px-4 py-8 sm:px-6 w-full flex-1">
         {/* Stitch UI Prototype Switcher Bar */}
         <div className="mb-6 bg-[#121726] border border-primary/30 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -209,76 +215,84 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Core Telemetry Grid (4 Bento Cards) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {/* Core Telemetry Grid (4 Bento Cards) with Animated CountUp and 3D Tilt */}
+        <StaggerContainer className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Active Streak */}
-          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-tertiary/30 transition-colors">
-            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-tertiary/15 border border-tertiary/30 text-tertiary shrink-0">
-              <span className="material-symbols-outlined text-3xl">local_fire_department</span>
-            </div>
-            <div>
-              <div className="font-metric text-2xl sm:text-3xl font-black text-white">
-                {profile.current_streak} <span className="text-sm font-bold text-tertiary">DAYS</span>
+          <StaggerItem>
+            <TactileTiltCard className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-tertiary/30 transition-colors">
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-tertiary/15 border border-tertiary/30 text-tertiary shrink-0">
+                <span className="material-symbols-outlined text-3xl">local_fire_department</span>
               </div>
-              <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                Cadence Streak
+              <div>
+                <div className="font-metric text-2xl sm:text-3xl font-black text-white">
+                  <CountUp value={profile.current_streak} /> <span className="text-sm font-bold text-tertiary">DAYS</span>
+                </div>
+                <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                  Cadence Streak
+                </div>
               </div>
-            </div>
-          </div>
+            </TactileTiltCard>
+          </StaggerItem>
 
           {/* Total XP & Level */}
-          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-primary/30 transition-colors">
-            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shrink-0">
-              <span className="material-symbols-outlined text-3xl">workspace_premium</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-baseline justify-between">
-                <span className="font-metric text-2xl sm:text-3xl font-black text-white">
-                  {profile.total_xp}
-                </span>
-                <span className="font-metric text-xs font-bold text-primary">
-                  LVL {levelInfo.currentLevel}
-                </span>
+          <StaggerItem>
+            <TactileTiltCard className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-primary/30 transition-colors">
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shrink-0">
+                <span className="material-symbols-outlined text-3xl">workspace_premium</span>
               </div>
-              <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-1.5 overflow-hidden">
-                <div
-                  className="bg-primary-container h-full rounded-full transition-all duration-700"
-                  style={{ width: `${levelInfo.progressPercent}%` }}
-                />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-metric text-2xl sm:text-3xl font-black text-white">
+                    <CountUp value={profile.total_xp} />
+                  </span>
+                  <span className="font-metric text-xs font-bold text-primary">
+                    LVL {levelInfo.currentLevel}
+                  </span>
+                </div>
+                <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-1.5 overflow-hidden">
+                  <div
+                    className="bg-primary-container h-full rounded-full transition-all duration-700"
+                    style={{ width: `${levelInfo.progressPercent}%` }}
+                  />
+                </div>
               </div>
-            </div>
-          </div>
+            </TactileTiltCard>
+          </StaggerItem>
 
           {/* Top Velocity */}
-          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-primary/30 transition-colors">
-            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shrink-0">
-              <span className="material-symbols-outlined text-3xl">speed</span>
-            </div>
-            <div>
-              <div className="font-metric text-2xl sm:text-3xl font-black text-white">
-                {bestWpm} <span className="text-sm font-bold text-primary">WPM</span>
+          <StaggerItem>
+            <TactileTiltCard className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-primary/30 transition-colors">
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shrink-0">
+                <span className="material-symbols-outlined text-3xl">speed</span>
               </div>
-              <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                Peak Velocity
+              <div>
+                <div className="font-metric text-2xl sm:text-3xl font-black text-white">
+                  <CountUp value={bestWpm} decimals={1} /> <span className="text-sm font-bold text-primary">WPM</span>
+                </div>
+                <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                  Peak Velocity
+                </div>
               </div>
-            </div>
-          </div>
+            </TactileTiltCard>
+          </StaggerItem>
 
           {/* Average Accuracy */}
-          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-secondary/30 transition-colors">
-            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-secondary/15 border border-secondary/30 text-secondary shrink-0">
-              <span className="material-symbols-outlined text-3xl">gps_fixed</span>
-            </div>
-            <div>
-              <div className="font-metric text-2xl sm:text-3xl font-black text-secondary">
-                {avgAccuracy > 0 ? `${avgAccuracy}%` : '--'}
+          <StaggerItem>
+            <TactileTiltCard className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-secondary/30 transition-colors">
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-secondary/15 border border-secondary/30 text-secondary shrink-0">
+                <span className="material-symbols-outlined text-3xl">gps_fixed</span>
               </div>
-              <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                Average Precision
+              <div>
+                <div className="font-metric text-2xl sm:text-3xl font-black text-secondary">
+                  {avgAccuracy > 0 ? <CountUp value={avgAccuracy} decimals={1} suffix="%" /> : '--'}
+                </div>
+                <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                  Average Precision
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </TactileTiltCard>
+          </StaggerItem>
+        </StaggerContainer>
 
         {/* Two Column Layout: Daily Quests & Curriculum Journey */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
@@ -539,7 +553,8 @@ export default function DashboardPage() {
             onClose={() => setActiveStitchModal(null)}
           />
         )}
-      </main>
+        <BackToTop />
+      </PageTransition>
 
       <Footer />
     </div>

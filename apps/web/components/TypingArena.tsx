@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   TypingEngine,
   TypingMetrics,
@@ -196,9 +197,15 @@ export function TypingArena({
             <span className="material-symbols-outlined text-2xl">speed</span>
           </div>
           <div>
-            <div className="font-metric text-2xl sm:text-3xl font-black text-white">
+            <motion.div
+              key={metrics?.netWpm}
+              initial={{ scale: 1.12 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.15 }}
+              className="font-metric text-2xl sm:text-3xl font-black text-white"
+            >
               {metrics?.netWpm ?? 0}
-            </div>
+            </motion.div>
             <div className="font-metric text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
               Net WPM
             </div>
@@ -211,9 +218,15 @@ export function TypingArena({
             <span className="material-symbols-outlined text-2xl">gps_fixed</span>
           </div>
           <div>
-            <div className="font-metric text-2xl sm:text-3xl font-black text-secondary">
+            <motion.div
+              key={metrics?.accuracy}
+              initial={{ scale: 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.15 }}
+              className="font-metric text-2xl sm:text-3xl font-black text-secondary"
+            >
               {metrics?.accuracy ?? 100}%
-            </div>
+            </motion.div>
             <div className="font-metric text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
               Accuracy
             </div>
@@ -226,7 +239,11 @@ export function TypingArena({
             <span className="material-symbols-outlined text-2xl">timer</span>
           </div>
           <div>
-            <div className="font-metric text-2xl sm:text-3xl font-black text-tertiary">
+            <div className={`font-metric text-2xl sm:text-3xl font-black transition-colors ${
+              metrics?.remainingSeconds !== null && metrics?.remainingSeconds !== undefined && metrics.remainingSeconds <= 10
+                ? 'text-red-400 animate-pulse'
+                : 'text-tertiary'
+            }`}>
               {metrics?.remainingSeconds !== null && metrics?.remainingSeconds !== undefined
                 ? `${metrics.remainingSeconds}s`
                 : `${metrics?.elapsedSeconds ?? 0}s`}
@@ -240,12 +257,22 @@ export function TypingArena({
         {/* Reset Action */}
         <button
           onClick={initEngine}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors font-metric text-xs uppercase font-bold"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors font-metric text-xs uppercase font-bold hover:scale-105 active:scale-95"
           title="Restart exercise"
         >
           <span className="material-symbols-outlined text-base">replay</span>
           <span className="hidden sm:inline">Restart</span>
         </button>
+      </div>
+
+      {/* Animated Session Progress Bar */}
+      <div className="w-full bg-[#121726] h-2 rounded-full overflow-hidden border border-white/5">
+        <motion.div
+          className="h-full bg-gradient-to-r from-primary via-primary-container to-secondary rounded-full shadow-[0_0_12px_rgba(78,222,163,0.5)]"
+          initial={{ width: '0%' }}
+          animate={{ width: `${Math.min(100, metrics?.progressPercentage || 0)}%` }}
+          transition={{ ease: 'easeOut', duration: 0.2 }}
+        />
       </div>
 
       {/* Typing Display Container */}
@@ -310,25 +337,26 @@ export function TypingArena({
         <VirtualKeyboard activeKey={activeKey} targetKey={targetKey} />
       )}
 
-      {/* Level-Up Celebration Overlay */}
-      {levelUpData && levelUpData.show && (
-        <LevelUpModal
-          level={levelUpData.level}
-          onClose={() => setLevelUpData(null)}
-        />
-      )}
+      {/* Celebrations & Overlays with AnimatePresence */}
+      <AnimatePresence>
+        {levelUpData && levelUpData.show && (
+          <LevelUpModal
+            level={levelUpData.level}
+            onClose={() => setLevelUpData(null)}
+          />
+        )}
 
-      {/* Lesson / Trial Completed Celebration Modal */}
-      {result && (
-        <LevelCompletedModal
-          result={result}
-          xpAwarded={xpAwarded}
-          onRetry={initEngine}
-          nextLessonHref={nextLessonHref}
-          lessonTitle={lessonTitle}
-          levelNumber={levelNumber}
-        />
-      )}
+        {result && (
+          <LevelCompletedModal
+            result={result}
+            xpAwarded={xpAwarded}
+            onRetry={initEngine}
+            nextLessonHref={nextLessonHref}
+            lessonTitle={lessonTitle}
+            levelNumber={levelNumber}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

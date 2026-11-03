@@ -10,6 +10,10 @@ import { BrandedLoading } from '@/components/BrandedLoading';
 import { DataService } from '@/lib/data-service';
 import { useAuth } from '@/lib/auth-context';
 import { TactileButton } from '@/components/cyber/TactileButton';
+import { PageTransition } from '@/components/animation/PageTransition';
+import { ScrollReveal } from '@/components/animation/ScrollReveal';
+import { BackToTop } from '@/components/animation/BackToTop';
+import { TactileTiltCard } from '@/components/animation/TactileTiltCard';
 import {
   Profile,
   LessonProgress,
@@ -83,7 +87,7 @@ export default function LearnPage() {
     <div className="min-h-screen bg-[#0b0f19] text-on-surface selection:bg-indigo-500 selection:text-white flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 w-full flex-1">
+      <PageTransition className="mx-auto max-w-6xl px-4 py-8 sm:px-6 w-full flex-1">
         {/* Top View Selector Tabs */}
         <div className="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2">
@@ -157,7 +161,7 @@ export default function LearnPage() {
         {activeTab === 'gateway' ? (
           <>
             {/* Main Two-Column Gateway Bento matching Screenshot 4 */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+            <ScrollReveal direction="up" className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
               {/* Left Column: Cyber Tree Telemetry (Zig-Zag Pathway) */}
               <div className="lg:col-span-5 bg-[#121726] border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xl">
                 <div>
@@ -393,7 +397,7 @@ export default function LearnPage() {
                   </TactileButton>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Bottom 3 Booster Cards & Calibration Tip */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -591,7 +595,8 @@ export default function LearnPage() {
             </div>
           </div>
         )}
-      </main>
+        <BackToTop />
+      </PageTransition>
 
       <Footer />
     </div>

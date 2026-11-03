@@ -4,6 +4,10 @@ import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { TypingArena } from '@/components/TypingArena';
+import { PageTransition } from '@/components/animation/PageTransition';
+import { ScrollReveal } from '@/components/animation/ScrollReveal';
+import { CyberVideoHero } from '@/components/animation/CyberVideoHero';
+import { BackToTop } from '@/components/animation/BackToTop';
 
 const TEST_PROMPTS: Record<string, string[]> = {
   general: [
@@ -50,19 +54,25 @@ export default function SpeedTestPage() {
     <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white pb-16 flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 w-full flex-1">
-        {/* Header & Controls Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <PageTransition className="mx-auto max-w-5xl px-4 py-8 sm:px-6 w-full flex-1">
+        {/* Ambient Video Hero Banner */}
+        <ScrollReveal direction="down" className="mb-6">
+          <CyberVideoHero
+            title="Official Speed Trial"
+            subtitle="Synchronize your velocity and accuracy under official tournament timer conditions with live cadence telemetry."
+            className="min-h-[140px]"
+          />
+        </ScrollReveal>
+
+        {/* Controls Bar */}
+        <ScrollReveal direction="up" delay={0.1} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3.5 py-1 text-xs font-metric font-bold text-primary border border-white/10 mb-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3.5 py-1 text-xs font-metric font-bold text-primary border border-white/10 mb-1">
               <span className="material-symbols-outlined text-sm">speed</span>
               <span>BENCHMARK SPEED TRIAL</span>
             </div>
-            <h1 className="font-headline text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
-              Official Speed Trial
-            </h1>
-            <p className="font-body text-sm text-on-surface-variant mt-1">
-              Synchronize your velocity and accuracy under official competitive tournament timer conditions.
+            <p className="font-metric text-xs text-on-surface-variant uppercase font-bold tracking-wider">
+              {duration}S CADENCE SPRINT • {category.toUpperCase()} PROTOCOL
             </p>
           </div>
 
@@ -74,7 +84,7 @@ export default function SpeedTestPage() {
                 <button
                   key={t}
                   onClick={() => handleDurationChange(t)}
-                  className={`px-3.5 py-1.5 rounded-xl font-metric text-xs font-bold transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl font-metric text-xs font-bold transition-all cursor-pointer ${
                     duration === t
                       ? 'btn-tactile-primary text-white shadow-tactile-primary'
                       : 'text-on-surface-variant hover:text-white'
@@ -89,7 +99,7 @@ export default function SpeedTestPage() {
             <div className="flex rounded-2xl bg-surface-container-low border border-white/10 p-1">
               <button
                 onClick={() => handleCategoryChange('general')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all cursor-pointer ${
                   category === 'general'
                     ? 'btn-tactile-primary text-white shadow-tactile-primary'
                     : 'text-on-surface-variant hover:text-white'
@@ -99,7 +109,7 @@ export default function SpeedTestPage() {
               </button>
               <button
                 onClick={() => handleCategoryChange('code')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all cursor-pointer ${
                   category === 'code'
                     ? 'btn-tactile-primary text-white shadow-tactile-primary'
                     : 'text-on-surface-variant hover:text-white'
@@ -109,7 +119,7 @@ export default function SpeedTestPage() {
               </button>
               <button
                 onClick={() => handleCategoryChange('quotes')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all cursor-pointer ${
                   category === 'quotes'
                     ? 'btn-tactile-primary text-white shadow-tactile-primary'
                     : 'text-on-surface-variant hover:text-white'
@@ -119,17 +129,21 @@ export default function SpeedTestPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
-        {/* Live Arena */}
-        <TypingArena
-          key={`${testText}-${duration}`}
-          initialText={testText}
-          config={{ mode: 'timed', durationSeconds: duration }}
-          showKeyboard={true}
-          lessonTitle={`${duration}S HIGH VELOCITY TRIAL`}
-        />
-      </main>
+        {/* Live Arena with animated transition on prompt switch */}
+        <ScrollReveal direction="up" delay={0.15}>
+          <TypingArena
+            key={`${testText}-${duration}`}
+            initialText={testText}
+            config={{ mode: 'timed', durationSeconds: duration }}
+            showKeyboard={true}
+            lessonTitle={`${duration}S HIGH VELOCITY TRIAL`}
+          />
+        </ScrollReveal>
+
+        <BackToTop />
+      </PageTransition>
 
       <Footer />
     </div>
