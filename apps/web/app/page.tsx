@@ -4,113 +4,160 @@ import React from 'react';
 import Link from 'next/link';
 import { TypeQuestLogo } from '@/components/Logo';
 import { Footer } from '@/components/Footer';
-import {
-  Sparkles,
-  Zap,
-  Flame,
-  Award,
-  ArrowRight,
-  Keyboard,
-  ShieldCheck,
-  TrendingUp,
-} from 'lucide-react';
+import { TactileButton } from '@/components/cyber/TactileButton';
 
 export default function LandingPage() {
   const stages = [
-    { title: '1. Keyboard Fundamentals', desc: 'Home row anchors (ASDF JKL;)', icon: Sparkles, color: 'text-indigo-400' },
-    { title: '2. Letter Mastery', desc: 'Top & bottom row reaches', icon: Zap, color: 'text-blue-400' },
-    { title: '3. Word Building', desc: 'Digraphs & top 100 English words', icon: Flame, color: 'text-emerald-400' },
-    { title: '4. Sentence Mastery', desc: 'Shift key, punctuation, rhythm', icon: Award, color: 'text-purple-400' },
-    { title: '5. Speed Training', desc: '15s/30s/60s velocity sprints', icon: TrendingUp, color: 'text-amber-400' },
-    { title: '6. Professional Typing', desc: 'Code syntax, braces & symbols', icon: ShieldCheck, color: 'text-pink-400' },
+    {
+      title: 'Sector 1: Home Row Haven',
+      desc: 'Master anchor keys (ASDF JKL;) with muscle memory tactile feedback.',
+      icon: 'home',
+      color: 'text-primary',
+    },
+    {
+      title: 'Sector 2: Upper Reaches',
+      desc: 'Top row fluid mobility (QWERTYUIOP) and index-finger extension.',
+      icon: 'arrow_upward',
+      color: 'text-secondary',
+    },
+    {
+      title: 'Sector 3: Lower Deck Precision',
+      desc: 'Bottom row downward reaches (ZXCVBNM) and pinky stabilization.',
+      icon: 'arrow_downward',
+      color: 'text-tertiary',
+    },
+    {
+      title: 'Sector 4: Numeric & Shift Matrix',
+      desc: 'Capitals, shift alternation, and top-row number fluency.',
+      icon: 'pin',
+      color: 'text-primary',
+    },
+    {
+      title: 'Sector 5: Syntax & Brackets',
+      desc: 'Quantum punctuation, brackets, quotes, and developer symbols.',
+      icon: 'code',
+      color: 'text-secondary',
+    },
+    {
+      title: 'Sector 6: Terminal Overdrive',
+      desc: 'Triple-digit speed trials, code fluency, and competitive esports leagues.',
+      icon: 'bolt',
+      color: 'text-tertiary',
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white flex flex-col justify-between">
       {/* Header */}
-      <header className="border-b border-slate-800/80 bg-[#0B0F19]/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="border-b border-white/5 bg-surface-container-lowest/90 backdrop-blur-xl sticky top-0 z-40">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <TypeQuestLogo size="md" href="/" />
 
           <div className="flex items-center gap-3">
             <Link
               href="/login"
-              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors"
+              className="px-4 py-2 rounded-xl font-headline text-xs sm:text-sm font-bold uppercase tracking-wider text-on-surface-variant hover:text-white transition-colors"
             >
               Sign In
             </Link>
-            <Link
-              href="/signup"
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-all"
-            >
+            <TactileButton variant="primary" size="sm" href="/signup">
               Get Started
-            </Link>
+            </TactileButton>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-bold text-indigo-400 mb-6 animate-pulse">
-          <Sparkles className="h-4 w-4" />
-          <span>The Duolingo of Touch Typing</span>
+      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 text-center flex-1">
+        {/* Telemetry pill */}
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-container-high px-4 py-1.5 font-metric text-xs font-bold text-primary mb-6 shadow-lg animate-pulse-subtle">
+          <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+          <span>CYBER ARCADE TOUCH-TYPING REALM</span>
         </div>
 
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white max-w-4xl mx-auto leading-tight">
+        <h1 className="font-headline text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-white max-w-4xl mx-auto leading-tight">
           Type Faster. Learn Fluidly.{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-blue-400">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-white to-secondary">
             Conquer The Keys.
           </span>
         </h1>
 
-        <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Master touch typing through 6 gamified progression stages, biometrically analyzed keystrokes, real-time typing simulations, and weekly competitive leagues.
+        <p className="font-body mt-6 text-base sm:text-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+          Master touch typing through 6 gamified cybernetic sectors, real-time mechanical switch acoustics, biometric precision arcs, and weekly competitive leagues.
         </p>
+
+        {/* Live Telemetry Floating Badges Preview */}
+        <div className="flex flex-wrap items-center justify-center gap-3 my-8">
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-white/10 font-metric text-xs font-bold text-tertiary">
+            <span className="material-symbols-outlined text-sm">local_fire_department</span>
+            <span>15 DAY STREAK PROTOCOL</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-white/10 font-metric text-xs font-bold text-primary">
+            <span className="material-symbols-outlined text-sm">speed</span>
+            <span>114 WPM PEAK VELOCITY</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-white/10 font-metric text-xs font-bold text-secondary">
+            <span className="material-symbols-outlined text-sm">gps_fixed</span>
+            <span>99.8% PRECISION ACCURACY</span>
+          </div>
+        </div>
 
         {/* CTA Buttons */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link
+          <TactileButton
+            variant="primary"
+            size="lg"
             href="/dashboard"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-8 py-4 text-base shadow-xl shadow-indigo-600/30 transition-all hover:scale-105"
+            icon={<span className="material-symbols-outlined text-xl">play_arrow</span>}
+            className="w-full sm:w-auto min-w-[240px]"
           >
-            <span>Launch Typing Arena</span>
-            <ArrowRight className="h-5 w-5" />
-          </Link>
+            Launch Cyber Arena
+          </TactileButton>
 
-          <Link
+          <TactileButton
+            variant="dark"
+            size="lg"
             href="/test"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold px-6 py-4 text-base transition-colors"
+            badge="60S"
+            icon={<span className="material-symbols-outlined text-xl text-primary">bolt</span>}
+            className="w-full sm:w-auto min-w-[220px]"
           >
-            <Zap className="h-5 w-5 text-indigo-400" />
-            <span>Take 60s Speed Test</span>
-          </Link>
+            Speed Trial
+          </TactileButton>
         </div>
 
         {/* 6 Stages Grid */}
-        <div className="mt-20 text-left">
+        <div className="mt-24 text-left">
           <div className="text-center mb-10">
-            <span className="text-xs font-black uppercase tracking-widest text-indigo-400">Structured Curriculum</span>
-            <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">Six Mastery Progression Stages</h2>
+            <span className="font-metric text-xs font-bold uppercase tracking-widest text-primary block">
+              SYSTEM CURRICULUM
+            </span>
+            <h2 className="font-headline text-2xl sm:text-4xl font-extrabold text-white uppercase tracking-tight mt-1">
+              Six Mastery Progression Sectors
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {stages.map((stg, i) => {
-              const Icon = stg.icon;
-              return (
-                <div
-                  key={i}
-                  className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl hover:border-indigo-500/40 transition-colors"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 border border-slate-800">
-                      <Icon className={`h-5 w-5 ${stg.color}`} />
-                    </div>
-                    <h3 className="text-base font-bold text-white">{stg.title}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {stages.map((stg, i) => (
+              <div
+                key={i}
+                className="rounded-3xl border border-white/10 bg-surface-container-low p-6 shadow-xl hover:border-primary/40 transition-all duration-200 group"
+              >
+                <div className="flex items-center gap-3.5 mb-3">
+                  <div className="w-11 h-11 rounded-2xl bg-surface-container flex items-center justify-center border border-white/5 text-primary group-hover:scale-105 transition-transform">
+                    <span className="material-symbols-outlined text-2xl">
+                      {stg.icon}
+                    </span>
                   </div>
-                  <p className="text-xs text-slate-400">{stg.desc}</p>
+                  <h3 className="font-headline text-base font-bold text-white uppercase">
+                    {stg.title}
+                  </h3>
                 </div>
-              );
-            })}
+                <p className="font-body text-xs text-on-surface-variant leading-relaxed">
+                  {stg.desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </main>

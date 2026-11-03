@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { ArrowLeft, Lock, Mail, AlertCircle } from 'lucide-react';
 import { TypeQuestLogo } from '@/components/Logo';
+import { TactileButton } from '@/components/cyber/TactileButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,7 +28,9 @@ export default function LoginPage() {
 
       if (authError) {
         if (authError.message.toLowerCase().includes('email not confirmed')) {
-          setError('Email not confirmed. Please click the confirmation link in your inbox, or in your Supabase Dashboard: go to Authentication > Users, click "..." on your user, and click "Auto Confirm User".');
+          setError(
+            'Email not confirmed. Please click the confirmation link in your inbox, or in your Supabase Dashboard: go to Authentication > Users, click "..." on your user, and click "Auto Confirm User".'
+          );
         } else {
           setError(authError.message || 'Invalid email or password.');
         }
@@ -49,76 +51,99 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white mb-6">
-          <ArrowLeft className="h-4 w-4" /> Back to Home
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 font-headline text-xs font-bold uppercase tracking-wider text-on-surface-variant hover:text-white mb-6"
+        >
+          <span className="material-symbols-outlined text-sm">arrow_back</span>
+          <span>Back to Home</span>
         </Link>
 
         <div className="flex justify-center mb-3">
           <TypeQuestLogo size="lg" href="/" />
         </div>
-        <h2 className="text-center text-xl font-bold text-slate-200">Welcome Back</h2>
+        <h2 className="text-center font-headline text-xl sm:text-2xl font-bold uppercase tracking-tight text-white">
+          Terminal Access
+        </h2>
+        <p className="text-center font-body text-xs text-on-surface-variant mt-1">
+          Authenticate to sync typing telemetry and flight logs
+        </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-8 shadow-2xl">
+        <div className="rounded-3xl border border-white/10 bg-surface-container-low p-8 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+
           {error && (
-            <div className="mb-4 rounded-xl bg-rose-500/20 border border-rose-500/30 p-3 text-xs font-bold text-rose-300 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0" />
+            <div className="mb-5 rounded-2xl bg-error/15 border border-error/30 p-3.5 text-xs font-metric font-bold text-error flex items-start gap-2.5">
+              <span className="material-symbols-outlined text-base shrink-0 mt-0.5">error</span>
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1">Email Address</label>
+              <label className="block font-metric text-xs font-bold text-on-surface-variant uppercase mb-1.5">
+                Email Address
+              </label>
               <div className="relative">
-                <Mail className="h-4 w-4 absolute left-3 top-3 text-slate-500" />
+                <span className="material-symbols-outlined text-lg absolute left-3.5 top-3 text-on-surface-variant">
+                  mail
+                </span>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@domain.com"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-10 pr-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  placeholder="pilot@typequest.com"
+                  className="w-full rounded-xl border border-white/10 bg-surface-container pl-11 pr-4 py-2.5 font-body text-sm text-white placeholder-slate-500 focus:border-primary focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-bold text-slate-400">Password</label>
-                <Link href="/reset-password" className="text-xs text-indigo-400 hover:text-indigo-300">
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="font-metric text-xs font-bold text-on-surface-variant uppercase">
+                  Password
+                </label>
+                <Link
+                  href="/reset-password"
+                  className="font-metric text-xs text-primary hover:text-white uppercase font-bold"
+                >
                   Forgot?
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="h-4 w-4 absolute left-3 top-3 text-slate-500" />
+                <span className="material-symbols-outlined text-lg absolute left-3.5 top-3 text-on-surface-variant">
+                  lock
+                </span>
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-10 pr-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-surface-container pl-11 pr-4 py-2.5 font-body text-sm text-white placeholder-slate-500 focus:border-primary focus:outline-none"
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-colors disabled:opacity-50"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </button>
+            <div className="pt-2">
+              <TactileButton variant="primary" type="submit" fullWidth disabled={loading}>
+                {loading ? 'Authenticating...' : 'Sign In'}
+              </TactileButton>
+            </div>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-slate-800 text-center">
-            <p className="text-xs text-slate-400">
-              Don&apos;t have an account?{' '}
-              <Link href="/signup" className="font-bold text-indigo-400 hover:text-indigo-300">
+          <div className="mt-6 pt-6 border-t border-white/5 text-center">
+            <p className="font-body text-xs text-on-surface-variant">
+              New cadet to the academy?{' '}
+              <Link
+                href="/signup"
+                className="font-headline font-bold text-primary hover:text-white uppercase ml-1"
+              >
                 Sign up
               </Link>
             </p>
