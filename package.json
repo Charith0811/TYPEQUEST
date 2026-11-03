@@ -1,0 +1,30 @@
+{
+  "name": "typequest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gamified typing education platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@typequest/web",
+    "dev:mobile": "npm run start --workspace=@typequest/mobile",
+    "dev:mobile:lan": "npm run start:lan --workspace=@typequest/mobile",
+    "dev:mobile:tunnel": "npm run start:tunnel --workspace=@typequest/mobile",
+    "build:web": "npm run build --workspace=@typequest/web",
+    "build:packages": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
