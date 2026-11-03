@@ -1,10 +1,27 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth-context';
 
+export const viewport: Viewport = {
+  themeColor: '#4F46E5',
+};
+
 export const metadata: Metadata = {
-  title: 'TYPEQUEST — Gamified Typing Mastery',
+  title: 'TYPEQUEST – Master Your Typing',
   description: 'Master touch typing with a gamified progression curriculum, real-time feedback, and weekly leagues.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/logo/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/logo/favicon-192x192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180' },
+      { url: '/logo/apple-touch-icon.png', sizes: '180x180' },
+    ],
+  },
+  manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({
@@ -15,6 +32,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/logo/favicon-192x192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/logo/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-title" content="TYPEQUEST" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

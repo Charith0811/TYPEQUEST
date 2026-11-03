@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="tqGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="140" fill="url(#tqGradient)" />
+  <g fill="#FFFFFF">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M 256 128 C 196 128 152 172 152 244 C 152 316 196 360 256 360 C 278 360 298 354 314 342 L 328 368 C 332 374 340 376 348 372 C 356 368 358 358 352 350 L 338 324 C 352 304 360 278 360 244 C 360 172 316 128 256 128 Z M 256 186 C 284 186 304 208 304 244 C 304 280 284 302 256 302 C 228 302 208 280 208 244 C 208 208 228 186 256 186 Z" />
+  </g>
+</svg>

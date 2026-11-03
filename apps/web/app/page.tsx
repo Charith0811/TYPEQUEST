@@ -2,6 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { TypeQuestLogo } from '@/components/Logo';
+import { Footer } from '@/components/Footer';
 import {
   Sparkles,
   Zap,
@@ -28,14 +30,7 @@ export default function LandingPage() {
       {/* Header */}
       <header className="border-b border-slate-800/80 bg-[#0B0F19]/80 backdrop-blur-md sticky top-0 z-40">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 shadow-md shadow-indigo-500/25">
-              <span className="font-mono text-xl font-black text-white">Q</span>
-            </div>
-            <span className="text-xl font-extrabold tracking-tight text-white">
-              TYPE<span className="text-indigo-400">QUEST</span>
-            </span>
-          </div>
+          <TypeQuestLogo size="md" href="/" />
 
           <div className="flex items-center gap-3">
             <Link
@@ -120,10 +115,7 @@ export default function LandingPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
-        TYPEQUEST — Production-Grade Gamified Typing Education Platform.
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { TypingArena } from '@/components/TypingArena';
 import { Zap, Clock, BookOpen, Code, RefreshCw } from 'lucide-react';
 
@@ -123,6 +124,7 @@ export default function SpeedTestPage() {
           showKeyboard={true}
         />
       </main>
+      <Footer />
     </div>
   );
 }

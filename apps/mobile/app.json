@@ -4,21 +4,27 @@
     "slug": "typequest",
     "version": "1.0.0",
     "orientation": "default",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
       "backgroundColor": "#0B0F19"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.typequest.app"
+      "bundleIdentifier": "com.typequest.app",
+      "icon": "./assets/icon.png"
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0B0F19"
       },
       "package": "com.typequest.app"
     },
     "web": {
+      "favicon": "./assets/icon.png",
       "bundler": "metro"
     },
     "plugins": [

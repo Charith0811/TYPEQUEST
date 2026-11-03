@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { DataService } from '@/lib/data-service';
 import { Achievement } from '@typequest/shared';
 import {
@@ -121,6 +122,7 @@ export default function AchievementsPage() {
           })}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

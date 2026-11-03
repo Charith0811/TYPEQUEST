@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { ArrowLeft, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
+import { TypeQuestLogo } from '@/components/Logo';
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('');
@@ -39,6 +40,9 @@ export default function ResetPasswordPage() {
         <Link href="/login" className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white mb-6">
           <ArrowLeft className="h-4 w-4" /> Back to Sign In
         </Link>
+        <div className="flex justify-center mb-4">
+          <TypeQuestLogo size="lg" href="/" />
+        </div>
         <h2 className="text-center text-2xl font-black text-white">Reset Password</h2>
         <p className="text-center text-xs text-slate-400 mt-1">We will send a password reset link to your email.</p>
       </div>

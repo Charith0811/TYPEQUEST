@@ -20,6 +20,8 @@ import {
 import { useAuth } from '@/lib/auth-context';
 import { getLevelProgress } from '@typequest/shared';
 
+import { TypeQuestLogo } from './Logo';
+
 export function Navbar() {
   const pathname = usePathname();
   const { user, profile, settings, updateSettings, isLoading } = useAuth();
@@ -70,16 +72,9 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-800 bg-[#0B0F19]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        {/* Brand */}
+        {/* Brand Logo */}
         <div className="flex items-center gap-6">
-          <Link href="/dashboard" className="flex items-center gap-2 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform">
-              <span className="font-mono text-xl font-black text-white">Q</span>
-            </div>
-            <span className="text-xl font-extrabold tracking-tight text-white">
-              TYPE<span className="text-indigo-400">QUEST</span>
-            </span>
-          </Link>
+          <TypeQuestLogo size="md" href="/dashboard" />
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-1">

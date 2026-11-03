@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { DataService } from '@/lib/data-service';
 import { ArrowLeft, Lock, Mail, User, AlertCircle, CheckCircle2, BadgeCheck } from 'lucide-react';
+import { TypeQuestLogo } from '@/components/Logo';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -115,11 +116,8 @@ export default function SignupPage() {
           <ArrowLeft className="h-4 w-4" /> Back to Home
         </Link>
 
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 font-mono text-xl font-black text-white shadow-lg shadow-indigo-500/25">
-            Q
-          </div>
-          <span className="text-2xl font-black text-white">TYPE<span className="text-indigo-400">QUEST</span></span>
+        <div className="flex justify-center mb-3">
+          <TypeQuestLogo size="lg" href="/" />
         </div>
         <h2 className="text-center text-xl font-bold text-slate-200">Create Your Typist Account</h2>
       </div>

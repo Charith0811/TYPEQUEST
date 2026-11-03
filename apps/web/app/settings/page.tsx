@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { DataService } from '@/lib/data-service';
 import { useAuth } from '@/lib/auth-context';
 import { UserSettings } from '@typequest/shared';
@@ -227,6 +228,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { DataService } from '@/lib/data-service';
 import { TypingSessionRecord } from '@typequest/shared';
 import {
@@ -225,6 +226,7 @@ export default function AnalyticsPage() {
           </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

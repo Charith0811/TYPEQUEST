@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { BrandedLoading } from '@/components/BrandedLoading';
 import { DataService } from '@/lib/data-service';
 import {
   Profile,
@@ -66,14 +68,7 @@ export default function LearnPage() {
   }, [user, authLoading, authProfile, router]);
 
   if (authLoading || loading || !profile) {
-    return (
-      <div className="min-h-screen bg-[#0B0F19] text-white">
-        <Navbar />
-        <div className="flex h-96 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
-        </div>
-      </div>
-    );
+    return <BrandedLoading message="Loading curriculum path..." />;
   }
 
   const activeCourse = courses.find((c) => c.stage_number === selectedStage) || courses[0];
@@ -246,6 +241,7 @@ export default function LearnPage() {
           })}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

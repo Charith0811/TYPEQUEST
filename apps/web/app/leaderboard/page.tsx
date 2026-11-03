@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { DataService } from '@/lib/data-service';
 import { useAuth } from '@/lib/auth-context';
 import { LeaderboardEntry, LeagueTier } from '@typequest/shared';
@@ -188,6 +189,7 @@ export default function LeaderboardPage() {
           )}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

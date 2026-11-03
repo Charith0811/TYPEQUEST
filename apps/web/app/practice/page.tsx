@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { TypingArena } from '@/components/TypingArena';
 import { Keyboard, FileText, Sparkles, Code2, Hash } from 'lucide-react';
 
@@ -147,6 +148,7 @@ export default function PracticePage() {
           showKeyboard={true}
         />
       </main>
+      <Footer />
     </div>
   );
 }
