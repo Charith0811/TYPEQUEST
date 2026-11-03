@@ -332,7 +332,11 @@ export default function DashboardPage() {
                         {lesson.title}
                       </span>
                       <span className="font-metric text-[10px] text-on-surface-variant mt-1 uppercase font-bold">
-                        {isCompleted ? `${prog?.best_wpm || 0} WPM` : lesson.target_keys.join(' ')}
+                        {isCompleted
+                          ? `${prog?.best_wpm || 0} WPM`
+                          : Array.isArray(lesson.target_keys)
+                          ? lesson.target_keys.join(' ')
+                          : `${lesson.min_wpm || 20} WPM TARGET`}
                       </span>
                     </Link>
                   );
