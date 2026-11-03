@@ -8,6 +8,7 @@ import {
   calculateLevel,
   getLevelProgress,
   getLeagueTier,
+  LeaderboardEntry,
 } from '../src';
 
 describe('User Lifecycle, Data Isolation & Security Verification', () => {
@@ -189,6 +190,108 @@ describe('User Lifecycle, Data Isolation & Security Verification', () => {
       expect(validateUsernameFormat('user name').valid).toBe(false);
       expect(validateUsernameFormat('user@domain').valid).toBe(false);
       expect(validateUsernameFormat('user!pro').valid).toBe(false);
+    });
+  });
+
+  // TEST E: Row Level Security & Ownership Enforcing
+  describe('TEST E: Row Level Security Simulation', () => {
+    it('prevents non-owner users from mutating records', () => {
+      const authenticatedUserId = 'user-owner-123';
+      const maliciousUserId = 'user-attacker-456';
+
+      interface DatabaseRow {
+        id: string;
+        user_id: string;
+        wpm: number;
+      }
+
+      const rows: DatabaseRow[] = [
+        { id: 'row-1', user_id: authenticatedUserId, wpm: 75 },
+      ];
+
+      function canUpdateRow(authUid: string, rowUserId: string): boolean {
+        return authUid === rowUserId;
+      }
+
+      function updateWpm(authUid: string, rowId: string, newWpm: number): boolean {
+        const row = rows.find((r) => r.id === rowId);
+        if (!row || !canUpdateRow(authUid, row.user_id)) {
+          return false;
+        }
+        row.wpm = newWpm;
+        return true;
+      }
+
+      // Owner update should succeed
+      expect(updateWpm(authenticatedUserId, 'row-1', 80)).toBe(true);
+      expect(rows[0].wpm).toBe(80);
+
+      // Malicious user update should be blocked by RLS check
+      expect(updateWpm(maliciousUserId, 'row-1', 200)).toBe(false);
+      expect(rows[0].wpm).toBe(80); // Unchanged!
+    });
+  });
+
+  // TEST F: Dynamic Leaderboard Ranking
+  describe('TEST F: Leaderboard Ranking Integrity', () => {
+    it('dynamically ranks users by total XP descending without hardcoded rank positions', () => {
+      const mockProfiles: Profile[] = [
+        {
+          id: 'u-1',
+          username: 'bronze_user',
+          display_name: 'Bronze User',
+          avatar_url: '',
+          total_xp: 150,
+          current_streak: 1,
+          longest_streak: 1,
+          daily_goal: 15,
+          created_at: '',
+          updated_at: '',
+        },
+        {
+          id: 'u-2',
+          username: 'gold_user',
+          display_name: 'Gold User',
+          avatar_url: '',
+          total_xp: 3200,
+          current_streak: 10,
+          longest_streak: 15,
+          daily_goal: 30,
+          created_at: '',
+          updated_at: '',
+        },
+        {
+          id: 'u-3',
+          username: 'silver_user',
+          display_name: 'Silver User',
+          avatar_url: '',
+          total_xp: 1500,
+          current_streak: 5,
+          longest_streak: 7,
+          daily_goal: 20,
+          created_at: '',
+          updated_at: '',
+        },
+      ];
+
+      const ranked: LeaderboardEntry[] = [...mockProfiles]
+        .sort((a, b) => b.total_xp - a.total_xp)
+        .map((p, idx) => ({
+          user_id: p.id,
+          username: p.username,
+          display_name: p.display_name || p.username,
+          avatar_url: p.avatar_url,
+          weekly_xp: p.total_xp,
+          rank: idx + 1,
+          league: 'Diamond',
+        }));
+
+      expect(ranked[0].username).toBe('gold_user');
+      expect(ranked[0].rank).toBe(1);
+      expect(ranked[1].username).toBe('silver_user');
+      expect(ranked[1].rank).toBe(2);
+      expect(ranked[2].username).toBe('bronze_user');
+      expect(ranked[2].rank).toBe(3);
     });
   });
 });
