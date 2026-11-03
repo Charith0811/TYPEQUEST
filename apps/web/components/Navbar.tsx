@@ -1,31 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Flame,
-  Award,
-  Zap,
-  BarChart3,
-  BookOpen,
-  Keyboard,
-  Settings,
-  Sun,
-  Moon,
-  Volume2,
-  VolumeX,
-  LogIn,
-} from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { getLevelProgress } from '@typequest/shared';
-
 import { TypeQuestLogo } from './Logo';
+import { StreakModal } from './cyber/StreakModal';
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, profile, settings, updateSettings, isLoading } = useAuth();
-  const [currentTheme, setCurrentTheme] = React.useState<'dark' | 'light'>('dark');
+  const [currentTheme, setCurrentTheme] = useState<'dark' | 'light'>('dark');
+  const [showStreakModal, setShowStreakModal] = useState(false);
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -41,10 +28,14 @@ export function Navbar() {
 
     if (newTheme === 'dark') {
       document.documentElement.classList.add('dark');
-      try { localStorage.setItem('typequest_theme', 'dark'); } catch (e) {}
+      try {
+        localStorage.setItem('typequest_theme', 'dark');
+      } catch (e) {}
     } else {
       document.documentElement.classList.remove('dark');
-      try { localStorage.setItem('typequest_theme', 'light'); } catch (e) {}
+      try {
+        localStorage.setItem('typequest_theme', 'light');
+      } catch (e) {}
     }
 
     if (settings) {
@@ -58,130 +49,156 @@ export function Navbar() {
   };
 
   const levelInfo = profile ? getLevelProgress(profile.total_xp) : null;
+  const bitsBalance = profile ? Math.max(50, Math.floor(profile.total_xp / 5)) : 0;
 
   const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: BarChart3 },
-    { href: '/learn', label: 'Learn', icon: BookOpen },
-    { href: '/test', label: 'Speed Test', icon: Zap },
-    { href: '/practice', label: 'Practice', icon: Keyboard },
-    { href: '/leaderboard', label: 'Leagues', icon: Award },
-    { href: '/achievements', label: 'Badges', icon: Award },
-    { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+    { href: '/learn', label: 'Learn', icon: 'map' },
+    { href: '/test', label: 'Speed Trial', icon: 'bolt' },
+    { href: '/practice', label: 'Practice', icon: 'keyboard' },
+    { href: '/leaderboard', label: 'Leagues', icon: 'emoji_events' },
+    { href: '/achievements', label: 'Badges', icon: 'military_tech' },
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-800 bg-[#0B0F19]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        {/* Brand Logo */}
-        <div className="flex items-center gap-6">
-          <TypeQuestLogo size="md" href="/dashboard" />
+    <>
+      <header className="sticky top-0 z-50 border-b border-white/5 bg-surface-container-lowest/90 backdrop-blur-xl shadow-lg">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+          {/* Brand Logo */}
+          <div className="flex items-center gap-6">
+            <TypeQuestLogo size="md" href="/dashboard" />
 
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-indigo-600/15 text-indigo-400 border border-indigo-500/30'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                  }`}
+            {/* Navigation Links */}
+            <nav className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all duration-100 ${
+                      isActive
+                        ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                        : 'text-on-surface-variant hover:text-white hover:bg-surface-container'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-base">{link.icon}</span>
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* User Telemetry & Quick Controls */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {profile && (
+              <>
+                {/* Streak Pill (Click to open Daily Streak Celebration Modal) */}
+                <button
+                  onClick={() => setShowStreakModal(true)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-white/10 hover:border-tertiary/50 transition-colors cursor-pointer"
+                  title="View Daily Streak Protocol"
                 >
-                  <Icon className="h-4 w-4" />
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+                  <span className="material-symbols-outlined text-tertiary text-base animate-pulse">
+                    local_fire_department
+                  </span>
+                  <span className="font-metric text-xs font-bold text-tertiary">
+                    {profile.current_streak}D
+                  </span>
+                </button>
 
-        {/* User Stats & Controls */}
-        <div className="flex items-center gap-3">
-          {profile && (
-            <>
-              {/* Streak Badge */}
-              <div
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold"
-                title="Current Daily Streak"
-              >
-                <Flame className="h-4 w-4 text-amber-400 animate-pulse" />
-                <span>{profile.current_streak}</span>
-              </div>
-
-              {/* Level Progress */}
-              {levelInfo && (
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-bold">
-                  <span>Lvl {levelInfo.currentLevel}</span>
-                  <div className="w-12 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full"
-                      style={{ width: `${levelInfo.progressPercent}%` }}
-                    />
-                  </div>
-                  <span className="text-slate-400 text-[10px]">{profile.total_xp} XP</span>
+                {/* Bits / Gems Pill */}
+                <div
+                  className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-white/10"
+                  title="Bits Currency"
+                >
+                  <span className="material-symbols-outlined text-secondary text-base">diamond</span>
+                  <span className="font-metric text-xs font-bold text-secondary">
+                    {bitsBalance} BITS
+                  </span>
                 </div>
-              )}
-            </>
-          )}
 
-          {/* Sound Toggle */}
-          <button
-            onClick={toggleSound}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
-            title={settings?.sound_enabled ? 'Mute typing sounds' : 'Enable typing sounds'}
-          >
-            {settings?.sound_enabled ? (
-              <Volume2 className="h-4 w-4" />
-            ) : (
-              <VolumeX className="h-4 w-4 text-rose-400" />
+                {/* Level Progress Pill */}
+                {levelInfo && (
+                  <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-white/10 font-metric text-xs font-bold text-primary">
+                    <span>LVL {levelInfo.currentLevel}</span>
+                    <div className="w-12 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary-container rounded-full transition-all"
+                        style={{ width: `${levelInfo.progressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
             )}
-          </button>
 
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
-            title={currentTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {currentTheme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-500" />}
-          </button>
-
-          {/* Settings / Profile Link */}
-          {user ? (
-            <>
-              <Link
-                href="/settings"
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
-                title="Settings"
-              >
-                <Settings className="h-4 w-4" />
-              </Link>
-
-              <Link href="/profile" className="flex items-center gap-2 pl-2" title={profile?.display_name || profile?.username || 'Profile'}>
-                <img
-                  src={
-                    profile?.avatar_url ||
-                    `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(profile?.username || 'typist')}`
-                  }
-                  alt={profile?.username || 'Profile'}
-                  className="h-8 w-8 rounded-full border border-indigo-500/40 object-cover ring-2 ring-indigo-500/20"
-                />
-              </Link>
-            </>
-          ) : !isLoading ? (
-            <Link
-              href="/login"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition-colors"
+            {/* Sound Toggle */}
+            <button
+              onClick={toggleSound}
+              className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+              title={settings?.sound_enabled ? 'Mute audio' : 'Enable audio'}
             >
-              <LogIn className="h-3.5 w-3.5" /> Sign In
-            </Link>
-          ) : null}
+              <span className="material-symbols-outlined text-lg">
+                {settings?.sound_enabled ? 'volume_up' : 'volume_off'}
+              </span>
+            </button>
+
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+              title={currentTheme === 'dark' ? 'Light Theme' : 'Dark Theme'}
+            >
+              <span className="material-symbols-outlined text-lg">
+                {currentTheme === 'dark' ? 'light_mode' : 'dark_mode'}
+              </span>
+            </button>
+
+            {/* Settings & Profile */}
+            {user ? (
+              <>
+                <Link
+                  href="/settings"
+                  className="p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-surface-container transition-colors"
+                  title="System Settings"
+                >
+                  <span className="material-symbols-outlined text-lg">tune</span>
+                </Link>
+
+                <Link
+                  href="/profile"
+                  className="flex items-center pl-1"
+                  title={profile?.display_name || profile?.username || 'Profile'}
+                >
+                  <div className="w-8 h-8 rounded-xl bg-surface-container-high border border-primary/40 flex items-center justify-center font-metric text-xs font-bold text-primary">
+                    {profile?.display_name?.charAt(0).toUpperCase() ||
+                      profile?.username?.charAt(0).toUpperCase() ||
+                      'U'}
+                  </div>
+                </Link>
+              </>
+            ) : !isLoading ? (
+              <Link
+                href="/login"
+                className="btn-tactile-primary px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase tracking-wider text-white shadow-tactile-primary"
+              >
+                Sign In
+              </Link>
+            ) : null}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Daily Streak Celebration Modal Overlay */}
+      {showStreakModal && profile && (
+        <StreakModal
+          streakDays={profile.current_streak}
+          streakFreezeActive={true}
+          onClose={() => setShowStreakModal(false)}
+        />
+      )}
+    </>
   );
 }

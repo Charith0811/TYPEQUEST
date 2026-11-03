@@ -27,7 +27,11 @@ export default function LoginPage() {
       });
 
       if (authError) {
-        setError(authError.message || 'Invalid email or password.');
+        if (authError.message.toLowerCase().includes('email not confirmed')) {
+          setError('Email not confirmed. Please click the confirmation link in your inbox, or in your Supabase Dashboard: go to Authentication > Users, click "..." on your user, and click "Auto Confirm User".');
+        } else {
+          setError(authError.message || 'Invalid email or password.');
+        }
         setLoading(false);
         return;
       }

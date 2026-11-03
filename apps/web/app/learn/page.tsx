@@ -2,41 +2,19 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { BrandedLoading } from '@/components/BrandedLoading';
 import { DataService } from '@/lib/data-service';
+import { useAuth } from '@/lib/auth-context';
+import { TactileButton } from '@/components/cyber/TactileButton';
 import {
   Profile,
   LessonProgress,
   LEARNING_STAGES,
   SEED_COURSES,
 } from '@typequest/shared';
-import {
-  Check,
-  Lock,
-  Star,
-  Play,
-  Sparkles,
-  Zap,
-  Flame,
-  Award,
-  TrendingUp,
-  ShieldCheck,
-  ChevronRight,
-} from 'lucide-react';
-
-const STAGE_ICONS: Record<string, any> = {
-  Sparkles,
-  Zap,
-  Flame,
-  Award,
-  TrendingUp,
-  ShieldCheck,
-};
-
-import { useAuth } from '@/lib/auth-context';
-import { useRouter } from 'next/navigation';
 
 export default function LearnPage() {
   const router = useRouter();
@@ -68,14 +46,13 @@ export default function LearnPage() {
   }, [user, authLoading, authProfile, router]);
 
   if (authLoading || loading || !profile) {
-    return <BrandedLoading message="Loading curriculum path..." />;
+    return <BrandedLoading message="Loading expedition map..." />;
   }
 
   const activeCourse = courses.find((c) => c.stage_number === selectedStage) || courses[0];
   const stageMeta = LEARNING_STAGES.find((s) => s.stageNumber === selectedStage) || LEARNING_STAGES[0];
   const isStageUnlocked = profile.total_xp >= stageMeta.requiredXpToUnlock;
 
-  // Compute completed lessons in current stage
   let totalStageLessons = 0;
   let completedStageLessons = 0;
   activeCourse.units.forEach((u) => {
@@ -87,20 +64,18 @@ export default function LearnPage() {
     });
   });
 
-  const stageProgressPct = totalStageLessons > 0
-    ? Math.round((completedStageLessons / totalStageLessons) * 100)
-    : 0;
+  const stageProgressPct =
+    totalStageLessons > 0 ? Math.round((completedStageLessons / totalStageLessons) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        {/* 6 Stage Selector Bar */}
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 w-full flex-1">
+        {/* Stage Selector Bar */}
         <div className="mb-8 overflow-x-auto pb-2 scrollbar-none">
           <div className="flex gap-2 min-w-max">
             {LEARNING_STAGES.map((stg) => {
-              const Icon = STAGE_ICONS[stg.badgeIcon] || Sparkles;
               const isSelected = stg.stageNumber === selectedStage;
               const isUnlocked = profile.total_xp >= stg.requiredXpToUnlock;
 
@@ -108,17 +83,29 @@ export default function LearnPage() {
                 <button
                   key={stg.stageNumber}
                   onClick={() => setSelectedStage(stg.stageNumber)}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-headline font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-100 ${
                     isSelected
-                      ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 scale-[1.02]'
+                      ? 'btn-tactile-primary text-white shadow-tactile-primary'
                       : isUnlocked
-                      ? 'bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800'
-                      : 'bg-slate-950/60 border border-slate-800/60 text-slate-500'
+                      ? 'bg-surface-container-low border border-white/10 text-on-surface hover:bg-surface-container'
+                      : 'bg-surface-container-lowest border border-white/5 text-outline-cyber opacity-60'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <span className="material-symbols-outlined text-base">
+                    {stg.stageNumber === 1
+                      ? 'home'
+                      : stg.stageNumber === 2
+                      ? 'arrow_upward'
+                      : stg.stageNumber === 3
+                      ? 'tag'
+                      : stg.stageNumber === 4
+                      ? 'code'
+                      : 'sports_esports'}
+                  </span>
                   <span>{stg.title}</span>
-                  {!isUnlocked && <Lock className="h-3 w-3 text-slate-500" />}
+                  {!isUnlocked && (
+                    <span className="material-symbols-outlined text-xs text-outline-cyber">lock</span>
+                  )}
                 </button>
               );
             })}
@@ -126,75 +113,76 @@ export default function LearnPage() {
         </div>
 
         {/* Stage Overview Banner */}
-        <div className="rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-[#121A2E] to-[#151E2E] p-6 sm:p-8 mb-10 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-surface-container-low via-surface-container to-primary/10 p-6 sm:p-8 mb-10 shadow-2xl">
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
-                Stage {stageMeta.stageNumber} • {stageMeta.subtitle}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-white mt-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-container-high border border-white/10 font-metric text-xs font-bold text-primary uppercase tracking-widest mb-2">
+                STAGE {stageMeta.stageNumber} • {stageMeta.subtitle.toUpperCase()}
+              </div>
+              <h1 className="font-headline text-2xl sm:text-4xl font-black text-white uppercase tracking-tight">
                 {activeCourse.title}
               </h1>
-              <p className="text-sm text-slate-400 max-w-xl mt-1">
+              <p className="font-body text-sm text-on-surface-variant max-w-xl mt-1">
                 {activeCourse.description}
               </p>
             </div>
 
-            {/* Stage Progress Pill */}
-            <div className="flex flex-col items-end min-w-[160px]">
-              <div className="text-sm font-bold text-slate-300 mb-1">
-                {completedStageLessons} of {totalStageLessons} Lessons
+            {/* Stage Progress Card */}
+            <div className="flex flex-col items-start sm:items-end min-w-[180px] bg-surface-container-lowest/80 p-4 rounded-2xl border border-white/5">
+              <div className="font-headline text-xs font-bold text-white mb-1">
+                {completedStageLessons} / {totalStageLessons} Lessons Cleared
               </div>
-              <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div className="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all duration-700"
                   style={{ width: `${stageProgressPct}%` }}
                 />
               </div>
-              <span className="text-[11px] font-semibold text-slate-400 mt-1">{stageProgressPct}% Completed</span>
+              <span className="font-metric text-[11px] font-bold text-secondary mt-1.5">
+                {stageProgressPct}% SYNCHRONIZED
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Lock Notice if XP not reached */}
+        {/* Lock Warning if XP required */}
         {!isStageUnlocked && (
-          <div className="rounded-3xl border border-amber-500/30 bg-amber-500/10 p-6 mb-10 text-center">
-            <Lock className="h-8 w-8 text-amber-400 mx-auto mb-2 animate-bounce" />
-            <h3 className="text-lg font-bold text-amber-300">Stage Locked</h3>
-            <p className="text-sm text-slate-300 max-w-md mx-auto mt-1">
-              Earn {stageMeta.requiredXpToUnlock - profile.total_xp} more XP in previous stages to unlock {stageMeta.title}.
+          <div className="rounded-2xl border border-tertiary/30 bg-tertiary/10 p-6 mb-10 text-center">
+            <span className="material-symbols-outlined text-4xl text-tertiary mb-2">lock</span>
+            <h3 className="font-headline text-lg font-bold text-tertiary uppercase">Stage Locked</h3>
+            <p className="font-body text-sm text-on-surface-variant max-w-md mx-auto mt-1">
+              Earn {stageMeta.requiredXpToUnlock - profile.total_xp} more XP in previous sectors to unlock {stageMeta.title}.
             </p>
           </div>
         )}
 
-        {/* Duolingo Winding Path Progression */}
+        {/* Winding 3D Quest Track Progression */}
         <div className="flex flex-col items-center gap-12 pb-16">
-          {activeCourse.units.map((unit, uIdx) => {
+          {activeCourse.units.map((unit) => {
             return (
               <div key={unit.id} className="w-full flex flex-col items-center">
                 {/* Unit Header Card */}
-                <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#121A2A] p-4 text-center shadow-lg mb-8">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
-                    Unit {unit.position}
+                <div className="w-full max-w-md rounded-2xl border border-white/10 bg-surface-container-low p-4 text-center shadow-lg mb-8">
+                  <span className="font-metric text-[10px] font-bold uppercase tracking-widest text-primary block">
+                    UNIT {unit.position}
                   </span>
-                  <h3 className="text-lg font-black text-white">{unit.title}</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">{unit.description}</p>
+                  <h3 className="font-headline text-lg font-black text-white uppercase">{unit.title}</h3>
+                  <p className="font-body text-xs text-on-surface-variant mt-0.5">{unit.description}</p>
                 </div>
 
                 {/* Snake Path Nodes */}
-                <div className="flex flex-col items-center gap-8 w-full max-w-sm">
+                <div className="flex flex-col items-center gap-10 w-full max-w-sm">
                   {unit.lessons.map((lesson, lIdx) => {
                     const prog = progress[lesson.id];
                     const isCompleted = prog?.completed;
 
-                    // A lesson is unlocked if previous lesson is completed or it is the first lesson of stage 1
                     let isUnlocked = isStageUnlocked;
                     if (isUnlocked && lIdx > 0) {
                       const prevLesson = unit.lessons[lIdx - 1];
                       isUnlocked = !!progress[prevLesson.id]?.completed;
                     }
 
-                    // Duolingo wavy offsets (center, right, center, left, center)
+                    // Zigzag offset
                     const offsetSequence = [0, 48, 0, -48];
                     const xOffset = offsetSequence[lIdx % offsetSequence.length];
 
@@ -207,29 +195,29 @@ export default function LearnPage() {
                         {isUnlocked ? (
                           <Link
                             href={`/learn/${lesson.id}`}
-                            className={`flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl border-2 transition-all duration-300 hover:scale-110 shadow-xl ${
+                            className={`flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl border transition-all duration-200 cursor-pointer ${
                               isCompleted
-                                ? 'bg-gradient-to-tr from-emerald-600 to-emerald-500 border-emerald-400 text-white shadow-emerald-500/20'
-                                : 'bg-gradient-to-tr from-indigo-600 to-indigo-500 border-indigo-400 text-white shadow-indigo-500/30 animate-pulse'
+                                ? 'bg-secondary text-slate-950 border-secondary shadow-[0_5px_0_#047857] hover:scale-105 active:translate-y-1 active:shadow-[0_1px_0_#047857]'
+                                : 'bg-primary-container text-white border-primary shadow-[0_5px_0_#2F2EBE] hover:scale-105 active:translate-y-1 active:shadow-[0_1px_0_#2F2EBE] animate-pulse-subtle'
                             }`}
                           >
                             {isCompleted ? (
-                              <Check className="h-8 w-8 stroke-[3]" />
+                              <span className="material-symbols-outlined text-3xl font-black">check</span>
                             ) : (
-                              <Play className="h-8 w-8 fill-white translate-x-0.5" />
+                              <span className="material-symbols-outlined text-3xl font-black">play_arrow</span>
                             )}
                           </Link>
                         ) : (
-                          <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl border-2 border-slate-800 bg-slate-900/80 text-slate-600 cursor-not-allowed">
-                            <Lock className="h-6 w-6" />
+                          <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl border border-white/5 bg-surface-container text-outline-cyber shadow-[0_4px_0_#0A0E18] cursor-not-allowed">
+                            <span className="material-symbols-outlined text-2xl">lock</span>
                           </div>
                         )}
 
                         {/* Title pill tooltip */}
-                        <div className="absolute left-1/2 -bottom-7 -translate-x-1/2 whitespace-nowrap rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1 text-[11px] font-bold text-slate-200 shadow-md pointer-events-none">
+                        <div className="absolute left-1/2 -bottom-7 -translate-x-1/2 whitespace-nowrap rounded-lg bg-surface-container border border-white/10 px-2.5 py-0.5 font-metric text-[11px] font-bold text-white shadow-md pointer-events-none">
                           {lesson.title}
                           {isCompleted && (
-                            <span className="text-emerald-400 ml-1.5">★ {prog.best_wpm} WPM</span>
+                            <span className="text-secondary ml-1.5 font-black">★ {prog.best_wpm} WPM</span>
                           )}
                         </div>
                       </div>
@@ -241,6 +229,7 @@ export default function LearnPage() {
           })}
         </div>
       </main>
+
       <Footer />
     </div>
   );

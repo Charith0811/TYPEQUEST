@@ -186,6 +186,99 @@ html:not(.dark) button.bg-indigo-600,
 html:not(.dark) a.bg-indigo-600,
 html:not(.dark) .bg-indigo-600 .text-white,
 html:not(.dark) .bg-indigo-600,
-html:not(.dark) .bg-gradient-to-tr .text-white {
+html:not(.dark) .bg-gradient-to-tr .text-white,
+html:not(.dark) .btn-tactile-primary,
+html:not(.dark) .btn-tactile-primary *,
+html:not(.dark) .btn-tactile-success,
+html:not(.dark) .btn-tactile-success * {
   color: #FFFFFF !important;
 }
+
+/* ==========================================================================
+   STITCH "CYBER ARCADE TYPIST" TACTILE BUTTONS & TECH HUD
+   ========================================================================== */
+
+.btn-tactile {
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  user-select: none;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-tactile:hover {
+  filter: brightness(1.08);
+}
+
+.btn-tactile:active {
+  transform: translateY(3px) !important;
+}
+
+.btn-tactile-primary {
+  background-color: #6366f1;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #2f2ebe;
+}
+.btn-tactile-primary:active {
+  box-shadow: 0 1px 0 #2f2ebe !important;
+}
+
+.btn-tactile-success {
+  background-color: #10b981;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #047857;
+}
+.btn-tactile-success:active {
+  box-shadow: 0 1px 0 #047857 !important;
+}
+
+.btn-tactile-amber {
+  background-color: #f59e0b;
+  color: #0f131d !important;
+  box-shadow: 0 4px 0 #b45309;
+}
+.btn-tactile-amber:active {
+  box-shadow: 0 1px 0 #b45309 !important;
+}
+
+.btn-tactile-dark {
+  background-color: #1c1f2a;
+  color: #dfe2f1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 0 #0a0e18;
+}
+.btn-tactile-dark:active {
+  box-shadow: 0 1px 0 #0a0e18 !important;
+}
+
+html:not(.dark) .btn-tactile-dark {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 0 #94a3b8 !important;
+}
+html:not(.dark) .btn-tactile-dark:active {
+  box-shadow: 0 1px 0 #94a3b8 !important;
+}
+
+/* Material symbol utilities */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+

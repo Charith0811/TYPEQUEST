@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { TypingArena } from '@/components/TypingArena';
-import { Zap, Clock, BookOpen, Code, RefreshCw } from 'lucide-react';
 
 const TEST_PROMPTS: Record<string, string[]> = {
   general: [
@@ -48,82 +47,90 @@ export default function SpeedTestPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 selection:bg-indigo-500 selection:text-white pb-16">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white pb-16 flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 w-full flex-1">
         {/* Header & Controls Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-400 border border-indigo-500/30 mb-2">
-              <Zap className="h-3.5 w-3.5" />
-              <span>Official Benchmark Mode</span>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3.5 py-1 text-xs font-metric font-bold text-primary border border-white/10 mb-2">
+              <span className="material-symbols-outlined text-sm">speed</span>
+              <span>BENCHMARK SPEED TRIAL</span>
             </div>
-            <h1 className="text-3xl font-black text-white">Timed Typing Test</h1>
-            <p className="text-sm text-slate-400">Test your velocity and accuracy under tournament timer conditions.</p>
+            <h1 className="font-headline text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
+              Official Speed Trial
+            </h1>
+            <p className="font-body text-sm text-on-surface-variant mt-1">
+              Synchronize your velocity and accuracy under official competitive tournament timer conditions.
+            </p>
           </div>
 
           {/* Time & Category Selectors */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Duration Buttons */}
-            <div className="flex rounded-2xl bg-slate-900 border border-slate-800 p-1">
+            <div className="flex rounded-2xl bg-surface-container-low border border-white/10 p-1">
               {[15, 30, 60, 120].map((t) => (
                 <button
                   key={t}
                   onClick={() => handleDurationChange(t)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl font-metric text-xs font-bold transition-all ${
                     duration === t
-                      ? 'bg-indigo-600 text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                      : 'text-on-surface-variant hover:text-white'
                   }`}
                 >
-                  {t}s
+                  {t}S
                 </button>
               ))}
             </div>
 
             {/* Category Buttons */}
-            <div className="flex rounded-2xl bg-slate-900 border border-slate-800 p-1">
+            <div className="flex rounded-2xl bg-surface-container-low border border-white/10 p-1">
               <button
                 onClick={() => handleCategoryChange('general')}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  category === 'general' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all ${
+                  category === 'general'
+                    ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                    : 'text-on-surface-variant hover:text-white'
                 }`}
               >
-                <BookOpen className="h-3.5 w-3.5" /> Prose
+                <span className="material-symbols-outlined text-sm">menu_book</span> Prose
               </button>
               <button
                 onClick={() => handleCategoryChange('code')}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  category === 'code' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all ${
+                  category === 'code'
+                    ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                    : 'text-on-surface-variant hover:text-white'
                 }`}
               >
-                <Code className="h-3.5 w-3.5" /> Code
+                <span className="material-symbols-outlined text-sm">code</span> Code
+              </button>
+              <button
+                onClick={() => handleCategoryChange('quotes')}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-headline text-xs font-bold uppercase transition-all ${
+                  category === 'quotes'
+                    ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                    : 'text-on-surface-variant hover:text-white'
+                }`}
+              >
+                <span className="material-symbols-outlined text-sm">format_quote</span> Quotes
               </button>
             </div>
-
-            {/* Shuffle Text */}
-            <button
-              onClick={() => shufflePrompt(category)}
-              className="p-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors"
-              title="New random sentence"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
           </div>
         </div>
 
-        {/* Live Typing Arena */}
+        {/* Live Arena */}
         <TypingArena
-          key={`${duration}-${testText}`}
+          key={`${testText}-${duration}`}
           initialText={testText}
-          config={{
-            mode: 'timed',
-            durationSeconds: duration,
-          }}
+          config={{ mode: 'timed', durationSeconds: duration }}
           showKeyboard={true}
+          lessonTitle={`${duration}S HIGH VELOCITY TRIAL`}
         />
       </main>
+
       <Footer />
     </div>
   );

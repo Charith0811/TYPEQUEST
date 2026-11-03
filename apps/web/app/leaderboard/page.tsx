@@ -6,7 +6,6 @@ import { Footer } from '@/components/Footer';
 import { DataService } from '@/lib/data-service';
 import { useAuth } from '@/lib/auth-context';
 import { LeaderboardEntry, LeagueTier } from '@typequest/shared';
-import { Trophy, Award, Flame, ArrowUp, ArrowDown, Users } from 'lucide-react';
 
 const LEAGUES: LeagueTier[] = ['Bronze', 'Silver', 'Gold', 'Obsidian', 'Diamond'];
 
@@ -27,19 +26,21 @@ export default function LeaderboardPage() {
   const remaining = entries.slice(3);
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 selection:bg-indigo-500 selection:text-white pb-16">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white pb-16 flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 w-full flex-1">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400 border border-purple-500/30 mb-3">
-            <Trophy className="h-3.5 w-3.5" />
-            <span>Weekly Competitive Leagues</span>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3.5 py-1 text-xs font-metric font-bold text-tertiary border border-white/10 mb-3">
+            <span className="material-symbols-outlined text-sm">emoji_events</span>
+            <span>WEEKLY CYBER LEAGUES</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white">The Arena Leaderboard</h1>
-          <p className="text-sm text-slate-400 mt-2">
-            Compete with typists worldwide. Top scorers earn promotion to higher leagues every Sunday!
+          <h1 className="font-headline text-3xl sm:text-5xl font-black text-white uppercase tracking-tight">
+            Arena Leaderboard
+          </h1>
+          <p className="font-body text-sm text-on-surface-variant mt-2">
+            Compete with registered typists worldwide. Top qualifiers earn promotion to elite sectors every Sunday!
           </p>
 
           {/* League Tabs */}
@@ -48,10 +49,10 @@ export default function LeaderboardPage() {
               <button
                 key={league}
                 onClick={() => setSelectedLeague(league)}
-                className={`px-4 py-2 rounded-2xl text-xs font-extrabold uppercase tracking-wider transition-all ${
+                className={`px-4 py-2 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all duration-100 ${
                   selectedLeague === league
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30 scale-105'
-                    : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                    ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                    : 'bg-surface-container border border-white/5 text-on-surface-variant hover:text-white'
                 }`}
               >
                 {league}
@@ -60,135 +61,105 @@ export default function LeaderboardPage() {
           </div>
         </div>
 
-        {/* Podium Top 3 (if at least 3 users exist) */}
+        {/* Podium Top 3 */}
         {top3.length >= 3 && (
           <div className="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto items-end mb-12">
             {/* Rank 2 (Silver) */}
             <div className="flex flex-col items-center">
-              <img
-                src={top3[1].avatar_url || ''}
-                alt={top3[1].display_name || ''}
-                className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border-2 border-slate-400 object-cover shadow-lg mb-2"
-              />
-              <span className="text-xs sm:text-sm font-bold text-white text-center truncate max-w-[120px]">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface-container border-2 border-slate-300 flex items-center justify-center font-headline text-xl font-black text-slate-300 shadow-lg mb-2">
+                2
+              </div>
+              <span className="font-headline text-xs sm:text-sm font-bold text-white text-center truncate max-w-[120px]">
                 {top3[1].display_name}
               </span>
-              <span className="text-xs text-indigo-400 font-mono font-bold">{top3[1].weekly_xp} XP</span>
-              <div className="w-full h-24 sm:h-28 rounded-t-2xl bg-gradient-to-t from-slate-800 to-slate-700/60 border border-slate-700 flex items-center justify-center font-black text-2xl text-slate-300 mt-2 shadow-lg">
-                2
+              <span className="font-metric text-xs text-primary font-bold">{top3[1].weekly_xp} XP</span>
+              <div className="w-full h-24 sm:h-28 rounded-t-2xl bg-surface-container border border-white/10 flex items-center justify-center font-metric font-black text-2xl text-slate-300 mt-2 shadow-lg">
+                #2
               </div>
             </div>
 
             {/* Rank 1 (Gold) */}
             <div className="flex flex-col items-center">
               <div className="relative mb-2">
-                <Trophy className="h-6 w-6 text-amber-400 absolute -top-5 left-1/2 -translate-x-1/2 animate-bounce" />
-                <img
-                  src={top3[0].avatar_url || ''}
-                  alt={top3[0].display_name || ''}
-                  className="h-20 w-20 sm:h-24 sm:w-24 rounded-full border-4 border-amber-400 object-cover shadow-xl shadow-amber-500/20"
-                />
+                <span className="material-symbols-outlined text-2xl text-tertiary absolute -top-6 left-1/2 -translate-x-1/2 animate-bounce">
+                  workspace_premium
+                </span>
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-tr from-tertiary-container to-tertiary border-2 border-tertiary flex items-center justify-center font-headline text-2xl font-black text-slate-950 shadow-xl shadow-tertiary/20">
+                  1
+                </div>
               </div>
-              <span className="text-xs sm:text-sm font-black text-amber-300 text-center truncate max-w-[140px]">
+              <span className="font-headline text-xs sm:text-sm font-black text-tertiary text-center truncate max-w-[140px]">
                 {top3[0].display_name}
               </span>
-              <span className="text-xs text-amber-400 font-mono font-black">{top3[0].weekly_xp} XP</span>
-              <div className="w-full h-32 sm:h-36 rounded-t-2xl bg-gradient-to-t from-amber-600/30 to-amber-500/10 border border-amber-500/40 flex items-center justify-center font-black text-3xl text-amber-400 mt-2 shadow-xl">
-                1
+              <span className="font-metric text-xs text-tertiary font-black">{top3[0].weekly_xp} XP</span>
+              <div className="w-full h-32 sm:h-36 rounded-t-2xl bg-gradient-to-t from-tertiary/20 to-surface-container border border-tertiary/30 flex items-center justify-center font-metric font-black text-3xl text-tertiary mt-2 shadow-xl">
+                #1
               </div>
             </div>
 
             {/* Rank 3 (Bronze) */}
             <div className="flex flex-col items-center">
-              <img
-                src={top3[2].avatar_url || ''}
-                alt={top3[2].display_name || ''}
-                className="h-14 w-14 sm:h-18 sm:w-18 rounded-full border-2 border-amber-700 object-cover shadow-lg mb-2"
-              />
-              <span className="text-xs sm:text-sm font-bold text-white text-center truncate max-w-[120px]">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface-container border-2 border-amber-700 flex items-center justify-center font-headline text-xl font-black text-amber-500 shadow-lg mb-2">
+                3
+              </div>
+              <span className="font-headline text-xs sm:text-sm font-bold text-white text-center truncate max-w-[120px]">
                 {top3[2].display_name}
               </span>
-              <span className="text-xs text-indigo-400 font-mono font-bold">{top3[2].weekly_xp} XP</span>
-              <div className="w-full h-18 sm:h-20 rounded-t-2xl bg-gradient-to-t from-amber-950/40 to-slate-800 border border-amber-800/40 flex items-center justify-center font-black text-xl text-amber-600 mt-2 shadow-lg">
-                3
+              <span className="font-metric text-xs text-primary font-bold">{top3[2].weekly_xp} XP</span>
+              <div className="w-full h-20 sm:h-24 rounded-t-2xl bg-surface-container border border-white/10 flex items-center justify-center font-metric font-black text-2xl text-amber-600 mt-2 shadow-lg">
+                #3
               </div>
             </div>
           </div>
         )}
 
-        {/* Full Leaderboard Table */}
-        <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl max-w-3xl mx-auto">
-          <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-800 text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>Rank & Typist</span>
-            <span>Total XP</span>
+        {/* Full Roster List */}
+        <div className="rounded-3xl border border-white/10 bg-surface-container-low shadow-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between font-metric text-xs font-bold text-on-surface-variant uppercase">
+            <span>QUALIFIED OPERATORS</span>
+            <span>TELEMETRY (WEEKLY XP)</span>
           </div>
 
-          {entries.length === 0 ? (
-            <div className="py-12 text-center">
-              <Users className="h-10 w-10 text-indigo-400/50 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-white">No Typists in this Tier Yet</h3>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                Complete typing exercises and speed tests to earn XP and become the first champion on this leaderboard!
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-800/60">
-              {entries.map((item) => {
-                const isCurrentUser = user && item.user_id === user.id;
-                const isPromotionZone = item.rank <= 3;
+          <div className="divide-y divide-white/5">
+            {entries.map((entry, index) => {
+              const isCurrentUser = user && entry.user_id === user.id;
 
-                return (
-                  <div
-                    key={item.user_id}
-                    className={`flex items-center justify-between py-3.5 px-3 rounded-2xl transition-colors ${
-                      isCurrentUser
-                        ? 'bg-indigo-600/20 border border-indigo-500/40'
-                        : 'hover:bg-slate-800/40'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-6 text-center font-mono font-bold text-sm text-slate-400">
-                        {item.rank}
-                      </span>
-                      <img
-                        src={item.avatar_url || ''}
-                        alt={item.username}
-                        className="h-10 w-10 rounded-full border border-slate-700 object-cover"
-                      />
-                      <div>
-                        <div className="text-sm font-bold text-white flex items-center gap-2">
-                          <span>{item.display_name}</span>
-                          {isCurrentUser && (
-                            <span className="text-[10px] bg-indigo-500 text-white px-2 py-0.5 rounded-full font-extrabold uppercase">
-                              You
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-slate-400">@{item.username}</div>
-                      </div>
+              return (
+                <div
+                  key={entry.user_id || index}
+                  className={`px-6 py-3.5 flex items-center justify-between transition-colors ${
+                    isCurrentUser ? 'bg-primary/10 border-l-4 border-primary' : 'hover:bg-surface-container/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="font-metric text-sm font-bold w-6 text-on-surface-variant">
+                      #{index + 1}
+                    </span>
+                    <div className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-primary border border-white/5 font-metric font-bold text-sm">
+                      {(entry.display_name || entry.username || 'U').charAt(0).toUpperCase()}
                     </div>
-
-                    <div className="flex items-center gap-4">
-                      {isPromotionZone ? (
-                        <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                          <ArrowUp className="h-3 w-3" /> Promotion
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                          Safe Zone
-                        </div>
-                      )}
-                      <span className="font-mono font-bold text-sm text-white min-w-[70px] text-right">
-                        {item.weekly_xp} XP
+                    <div>
+                      <span className="font-headline text-sm font-bold text-white block">
+                        {entry.display_name}
+                      </span>
+                      <span className="font-metric text-[10px] text-on-surface-variant">
+                        @{entry.username}
                       </span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+
+                  <div className="text-right">
+                    <span className="font-metric text-sm font-extrabold text-primary">
+                      {entry.weekly_xp} <span className="text-[10px]">XP</span>
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );

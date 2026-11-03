@@ -8,6 +8,7 @@ import { Footer } from '@/components/Footer';
 import { BrandedLoading } from '@/components/BrandedLoading';
 import { DataService } from '@/lib/data-service';
 import { useAuth } from '@/lib/auth-context';
+import { TactileButton } from '@/components/cyber/TactileButton';
 import {
   Profile,
   TypingSessionRecord,
@@ -16,20 +17,6 @@ import {
   getLeagueTier,
   SEED_COURSES,
 } from '@typequest/shared';
-import {
-  Flame,
-  Zap,
-  Target,
-  Trophy,
-  ArrowRight,
-  BookOpen,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Lock,
-  Play,
-} from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -57,7 +44,6 @@ export default function DashboardPage() {
         setRecentSessions(s);
         setLessonProgress(lp);
 
-        // Find stage 1 lessons for dynamic snapshot
         const stage1 = curriculum.find((c) => c.stage_number === 1) || SEED_COURSES[0];
         const allLessons = stage1.units.flatMap((u) => u.lessons);
         setStage1Lessons(allLessons.slice(0, 4));
@@ -68,302 +54,358 @@ export default function DashboardPage() {
   }, [user, authLoading, authProfile, router]);
 
   if (authLoading || loading || !profile) {
-    return <BrandedLoading message="Loading your quest dashboard..." />;
+    return <BrandedLoading message="Synchronizing cyber telemetry..." />;
   }
 
   const levelInfo = getLevelProgress(profile.total_xp);
   const completedLessonsCount = Object.values(lessonProgress).filter((l) => l.completed).length;
-  const bestWpm = recentSessions.length > 0
-    ? recentSessions.reduce((max, s) => Math.max(max, Number(s.wpm)), 0)
-    : 0;
-  const avgAccuracy = recentSessions.length > 0
-    ? Math.round(recentSessions.reduce((sum, s) => sum + Number(s.accuracy), 0) / recentSessions.length * 10) / 10
-    : 0;
+  const bestWpm =
+    recentSessions.length > 0
+      ? recentSessions.reduce((max, s) => Math.max(max, Number(s.wpm)), 0)
+      : 0;
+  const avgAccuracy =
+    recentSessions.length > 0
+      ? Math.round(
+          (recentSessions.reduce((sum, s) => sum + Number(s.accuracy), 0) /
+            recentSessions.length) *
+            10
+        ) / 10
+      : 0;
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-indigo-500 selection:text-white flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {/* Welcome Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/60 via-slate-900 to-purple-950/40 p-6 sm:p-8 mb-8 shadow-2xl">
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 w-full flex-1">
+        {/* Welcome Cyber Hero Banner */}
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-surface-container-low via-surface-container to-primary/10 p-6 sm:p-8 mb-8 shadow-2xl">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-400 border border-indigo-500/30 mb-3">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Level {levelInfo.currentLevel} • {getLeagueTier(profile.total_xp)} League</span>
+              <div className="inline-flex items-center gap-2 rounded-full bg-surface-container-high px-3.5 py-1 text-xs font-metric font-bold text-primary border border-white/10 mb-3">
+                <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+                <span>LEVEL {levelInfo.currentLevel} • {getLeagueTier(profile.total_xp).toUpperCase()} LEAGUE</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              <h1 className="font-headline text-3xl sm:text-5xl font-black text-white tracking-tight uppercase">
                 Welcome, {profile.display_name || profile.username}!
               </h1>
-              <p className="mt-2 text-slate-400 max-w-xl text-sm sm:text-base">
-                Your typing rhythm is ready. Continue where you left off or take a quick speed burst to keep your streak blazing!
+              <p className="mt-2 text-on-surface-variant max-w-xl text-sm sm:text-base font-body">
+                Neural telemetry online. Continue your quest pathway or ignite a high-velocity speed trial to advance your rank.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Link
+              <TactileButton
+                variant="primary"
+                size="lg"
                 href="/learn"
-                className="flex items-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-3 shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02]"
+                icon={<span className="material-symbols-outlined text-xl">map</span>}
               >
-                <BookOpen className="h-4 w-4" />
-                <span>Continue Curriculum</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
+                Continue Curriculum
+              </TactileButton>
+
+              <TactileButton
+                variant="dark"
+                size="lg"
                 href="/test"
-                className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-3 transition-colors"
+                badge="60S"
+                icon={<span className="material-symbols-outlined text-xl text-primary">bolt</span>}
               >
-                <Zap className="h-4 w-4 text-indigo-400" />
-                <span>60s Speed Test</span>
-              </Link>
+                Speed Trial
+              </TactileButton>
             </div>
           </div>
         </div>
 
-        {/* Core Stats Row */}
+        {/* Core Telemetry Grid (4 Bento Cards) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {/* Daily Streak */}
-          <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-5 shadow-lg flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
-              <Flame className="h-7 w-7 animate-pulse" />
+          {/* Active Streak */}
+          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-tertiary/30 transition-colors">
+            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-tertiary/15 border border-tertiary/30 text-tertiary shrink-0">
+              <span className="material-symbols-outlined text-3xl">local_fire_department</span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-white">{profile.current_streak} Days</div>
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Streak</div>
+              <div className="font-metric text-2xl sm:text-3xl font-black text-white">
+                {profile.current_streak} <span className="text-sm font-bold text-tertiary">DAYS</span>
+              </div>
+              <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                Cadence Streak
+              </div>
             </div>
           </div>
 
           {/* Total XP & Level */}
-          <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-5 shadow-lg flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-400">
-              <Trophy className="h-7 w-7" />
+          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-primary/30 transition-colors">
+            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shrink-0">
+              <span className="material-symbols-outlined text-3xl">workspace_premium</span>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl sm:text-3xl font-black text-white">{profile.total_xp}</span>
-                <span className="text-xs font-bold text-purple-400">Lvl {levelInfo.currentLevel}</span>
+                <span className="font-metric text-2xl sm:text-3xl font-black text-white">
+                  {profile.total_xp}
+                </span>
+                <span className="font-metric text-xs font-bold text-primary">
+                  LVL {levelInfo.currentLevel}
+                </span>
               </div>
-              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                <div className="bg-gradient-to-r from-purple-500 to-indigo-500 h-full rounded-full" style={{ width: `${levelInfo.progressPercent}%` }} />
+              <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-1.5 overflow-hidden">
+                <div
+                  className="bg-primary-container h-full rounded-full transition-all duration-700"
+                  style={{ width: `${levelInfo.progressPercent}%` }}
+                />
               </div>
             </div>
           </div>
 
-          {/* Best WPM */}
-          <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-5 shadow-lg flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400">
-              <Zap className="h-7 w-7" />
+          {/* Top Velocity */}
+          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-primary/30 transition-colors">
+            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shrink-0">
+              <span className="material-symbols-outlined text-3xl">speed</span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-white">{bestWpm} WPM</div>
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Top Velocity</div>
+              <div className="font-metric text-2xl sm:text-3xl font-black text-white">
+                {bestWpm} <span className="text-sm font-bold text-primary">WPM</span>
+              </div>
+              <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                Peak Velocity
+              </div>
             </div>
           </div>
 
-          {/* Accuracy */}
-          <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-5 shadow-lg flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-              <Target className="h-7 w-7" />
+          {/* Average Accuracy */}
+          <div className="rounded-2xl border border-white/5 bg-surface-container-low p-5 shadow-xl flex items-center gap-4 group hover:border-secondary/30 transition-colors">
+            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-secondary/15 border border-secondary/30 text-secondary shrink-0">
+              <span className="material-symbols-outlined text-3xl">gps_fixed</span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400">
+              <div className="font-metric text-2xl sm:text-3xl font-black text-secondary">
                 {avgAccuracy > 0 ? `${avgAccuracy}%` : '--'}
               </div>
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg Accuracy</div>
+              <div className="font-metric text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                Average Precision
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Two Column Section: Daily Challenges & Curriculum Progress */}
+        {/* Two Column Layout: Daily Quests & Curriculum Journey */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-          {/* Daily Quests (1 col) */}
-          <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-indigo-400" />
-                Daily Quests
-              </h2>
-              <span className="text-xs text-slate-400">Resets in 12h</span>
+          {/* Daily Quests Column */}
+          <div className="rounded-3xl border border-white/10 bg-surface-container-low p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
+                <h2 className="font-headline text-lg font-bold text-white flex items-center gap-2">
+                  <span className="material-symbols-outlined text-tertiary text-xl">event_available</span>
+                  Daily Protocols
+                </h2>
+                <span className="font-metric text-[11px] text-on-surface-variant uppercase font-bold">
+                  Resets 24H
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {/* Quest 1 */}
+                <div className="rounded-2xl border border-white/5 bg-surface-container p-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="font-headline text-sm font-bold text-white">Neural Calibration</h3>
+                      <p className="font-body text-xs text-on-surface-variant mt-0.5">Complete 3 typing sessions</p>
+                    </div>
+                    <span className="font-metric text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+                      +30 XP
+                    </span>
+                  </div>
+                  <div className="w-full bg-surface-container-highest h-2 rounded-full mt-3 overflow-hidden">
+                    <div
+                      className="bg-primary-container h-full rounded-full transition-all"
+                      style={{
+                        width: `${Math.min(100, Math.round((recentSessions.length / 3) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-between font-metric text-[11px] text-on-surface-variant mt-1.5 font-bold">
+                    <span>{recentSessions.length} / 3 SESSIONS</span>
+                    <span>{Math.min(100, Math.round((recentSessions.length / 3) * 100))}%</span>
+                  </div>
+                </div>
+
+                {/* Quest 2 */}
+                <div className="rounded-2xl border border-white/5 bg-surface-container p-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="font-headline text-sm font-bold text-white">Laser Precision 95%+</h3>
+                      <p className="font-body text-xs text-on-surface-variant mt-0.5">Finish a test without rush errors</p>
+                    </div>
+                    <span className="font-metric text-xs font-bold text-secondary bg-secondary/10 px-2 py-0.5 rounded-full border border-secondary/20">
+                      +40 XP
+                    </span>
+                  </div>
+                  <div className="w-full bg-surface-container-highest h-2 rounded-full mt-3 overflow-hidden">
+                    <div
+                      className="bg-secondary h-full rounded-full transition-all"
+                      style={{
+                        width: avgAccuracy >= 95 ? '100%' : `${Math.min(100, avgAccuracy)}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-between font-metric text-[11px] text-on-surface-variant mt-1.5 font-bold">
+                    {avgAccuracy >= 95 ? (
+                      <>
+                        <span className="text-secondary flex items-center gap-1">
+                          <span className="material-symbols-outlined text-sm">check_circle</span> PROTOCOL COMPLETED
+                        </span>
+                        <span className="text-secondary">CLAIMED</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{avgAccuracy > 0 ? `${avgAccuracy}%` : '0%'}</span>
+                        <span>IN PROGRESS</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-200">Practice 5 Minutes</h3>
-                    <p className="text-xs text-slate-400 mt-0.5">Complete lessons or speed tests</p>
-                  </div>
-                  <span className="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">+30 XP</span>
-                </div>
-                <div className="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
-                  <div
-                    className="bg-indigo-500 h-full rounded-full transition-all"
-                    style={{ width: `${Math.min(100, Math.round((recentSessions.length / 3) * 100))}%` }}
-                  />
-                </div>
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                  <span>{recentSessions.length} / 3 sessions</span>
-                  <span>{Math.min(100, Math.round((recentSessions.length / 3) * 100))}%</span>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-200">Laser Precision 95%+</h3>
-                    <p className="text-xs text-slate-400 mt-0.5">Finish a test without rushed errors</p>
-                  </div>
-                  <span className="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">+30 XP</span>
-                </div>
-                <div className="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
-                  <div
-                    className="bg-emerald-500 h-full rounded-full transition-all"
-                    style={{ width: avgAccuracy >= 95 ? '100%' : `${Math.min(100, avgAccuracy)}%` }}
-                  />
-                </div>
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                  {avgAccuracy >= 95 ? (
-                    <>
-                      <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" /> Completed</span>
-                      <span className="text-emerald-400 font-bold">Claimed</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{avgAccuracy > 0 ? `${avgAccuracy}%` : '0%'}</span>
-                      <span>In Progress</span>
-                    </>
-                  )}
-                </div>
-              </div>
+            <div className="mt-6 pt-4 border-t border-white/5">
+              <TactileButton variant="ghost" fullWidth href="/practice" size="sm">
+                View All Quests
+              </TactileButton>
             </div>
           </div>
 
-          {/* Curriculum Progress & Recent Sessions (2 cols) */}
+          {/* Curriculum Snapshot & Sessions (2 cols) */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Dynamic Curriculum Snapshot */}
-            <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl">
-              <div className="flex items-center justify-between mb-4">
+            {/* Stage 1 Progress Card */}
+            <div className="rounded-3xl border border-white/10 bg-surface-container-low p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
                 <div>
-                  <h2 className="text-lg font-bold text-white">Stage 1: Keyboard Fundamentals</h2>
-                  <p className="text-xs text-slate-400">Home Row Anchor Keys (ASDF JKL;)</p>
+                  <h2 className="font-headline text-lg font-bold text-white">Sector 1: Home Row Haven</h2>
+                  <p className="font-body text-xs text-on-surface-variant">Core anchor keys (ASDF JKL;)</p>
                 </div>
-                <Link href="/learn" className="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-                  Open Learning Path <ArrowRight className="h-3.5 w-3.5" />
+                <Link
+                  href="/learn"
+                  className="font-metric text-xs font-bold text-primary hover:text-primary-container uppercase flex items-center gap-1"
+                >
+                  Full Map <span className="material-symbols-outlined text-sm">arrow_forward</span>
                 </Link>
               </div>
 
+              {/* Lesson Pathway Snapshot */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {stage1Lessons.map((lesson, idx) => {
-                  const isCompleted = !!lessonProgress[lesson.id]?.completed;
-                  const prevLesson = idx > 0 ? stage1Lessons[idx - 1] : null;
-                  const isUnlocked = idx === 0 || (prevLesson && !!lessonProgress[prevLesson.id]?.completed);
-                  const isUpNext = isUnlocked && !isCompleted;
-
-                  if (isCompleted) {
-                    const prog = lessonProgress[lesson.id];
-                    return (
-                      <Link
-                        key={lesson.id}
-                        href={`/learn/${lesson.id}`}
-                        className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 flex flex-col items-center text-center hover:scale-[1.02] transition-transform"
-                      >
-                        <CheckCircle2 className="h-6 w-6 text-emerald-400 mb-1" />
-                        <span className="text-xs font-bold text-white truncate max-w-full">{lesson.title}</span>
-                        <span className="text-[10px] text-emerald-300">
-                          {Math.round(Number(prog?.best_accuracy || 0))}% Acc • {Math.round(Number(prog?.best_wpm || 0))} WPM
-                        </span>
-                      </Link>
-                    );
-                  }
-
-                  if (isUpNext) {
-                    return (
-                      <Link
-                        key={lesson.id}
-                        href={`/learn/${lesson.id}`}
-                        className="rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-3.5 flex flex-col items-center text-center hover:scale-[1.02] transition-transform shadow-lg shadow-indigo-500/10"
-                      >
-                        <div className="h-6 w-6 rounded-full border-2 border-indigo-400 flex items-center justify-center text-indigo-300 text-xs font-black mb-1 animate-pulse">
-                          {idx + 1}
-                        </div>
-                        <span className="text-xs font-bold text-white truncate max-w-full">{lesson.title}</span>
-                        <span className="text-[10px] text-indigo-300 font-semibold flex items-center gap-0.5 mt-0.5">
-                          <Play className="h-2.5 w-2.5 fill-current" /> Up Next
-                        </span>
-                      </Link>
-                    );
-                  }
+                  const prog = lessonProgress[lesson.id];
+                  const isCompleted = prog?.completed;
+                  const isCurrent = !isCompleted && (idx === 0 || lessonProgress[stage1Lessons[idx - 1]?.id]?.completed);
 
                   return (
-                    <div
+                    <Link
                       key={lesson.id}
-                      className="rounded-2xl border border-slate-800 bg-slate-900/40 p-3.5 flex flex-col items-center text-center opacity-60"
+                      href={`/learn?lesson=${lesson.id}`}
+                      className={`rounded-2xl p-4 border transition-all flex flex-col items-center text-center group ${
+                        isCompleted
+                          ? 'border-secondary/30 bg-surface-container hover:border-secondary shadow-[0_4px_0_#047857]'
+                          : isCurrent
+                          ? 'border-primary bg-primary/10 shadow-[0_4px_0_#2F2EBE] animate-pulse-subtle'
+                          : 'border-white/5 bg-surface-container-lowest opacity-60'
+                      }`}
                     >
-                      <div className="h-6 w-6 rounded-full border border-slate-700 flex items-center justify-center text-slate-500 text-xs font-bold mb-1">
-                        <Lock className="h-3 w-3" />
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-metric font-bold text-base mb-2 ${
+                          isCompleted
+                            ? 'bg-secondary text-slate-950'
+                            : isCurrent
+                            ? 'bg-primary-container text-white'
+                            : 'bg-surface-container-high text-on-surface-variant'
+                        }`}
+                      >
+                        {isCompleted ? (
+                          <span className="material-symbols-outlined text-xl">check</span>
+                        ) : isCurrent ? (
+                          <span className="material-symbols-outlined text-xl">play_arrow</span>
+                        ) : (
+                          <span className="material-symbols-outlined text-xl">lock</span>
+                        )}
                       </div>
-                      <span className="text-xs font-bold text-slate-400 truncate max-w-full">{lesson.title}</span>
-                      <span className="text-[10px] text-slate-500">Locked</span>
-                    </div>
+                      <span className="font-headline text-xs font-bold text-white line-clamp-1">
+                        {lesson.title}
+                      </span>
+                      <span className="font-metric text-[10px] text-on-surface-variant mt-1 uppercase font-bold">
+                        {isCompleted ? `${prog?.best_wpm || 0} WPM` : lesson.target_keys.join(' ')}
+                      </span>
+                    </Link>
                   );
                 })}
               </div>
             </div>
 
-            {/* Recent Sessions Table */}
-            <div className="rounded-3xl border border-slate-800 bg-[#151E2E] p-6 shadow-xl">
-              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-indigo-400" />
-                Recent Practice Sessions
-              </h2>
+            {/* Recent Telemetry Sessions */}
+            <div className="rounded-3xl border border-white/10 bg-surface-container-low p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
+                <h2 className="font-headline text-lg font-bold text-white flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-xl">history</span>
+                  Recent Flight Logs
+                </h2>
+                <span className="font-metric text-[11px] text-on-surface-variant uppercase font-bold">
+                  {recentSessions.length} SESSIONS RECORDED
+                </span>
+              </div>
 
               {recentSessions.length === 0 ? (
-                <div className="py-8 text-center border border-dashed border-slate-800 rounded-2xl bg-slate-900/20">
-                  <Sparkles className="h-8 w-8 text-indigo-400/60 mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-slate-300">No practice sessions yet</p>
-                  <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                    Complete your first lesson or take a speed test to track your net velocity and accuracy.
-                  </p>
-                  <Link
-                    href="/learn"
-                    className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/30 transition-all"
-                  >
-                    Start First Lesson <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                <div className="py-8 text-center">
+                  <p className="font-body text-sm text-on-surface-variant">No typing logs recorded yet.</p>
+                  <div className="mt-3">
+                    <TactileButton variant="primary" size="sm" href="/test">
+                      Take First Speed Trial
+                    </TactileButton>
+                  </div>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-800 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                        <th className="pb-3">Mode</th>
-                        <th className="pb-3">Net WPM</th>
-                        <th className="pb-3">Accuracy</th>
-                        <th className="pb-3">Consistency</th>
-                        <th className="pb-3">Time</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60 font-medium">
-                      {recentSessions.map((session) => (
-                        <tr key={session.id} className="hover:bg-slate-800/30 transition-colors">
-                          <td className="py-3 capitalize text-slate-200">{session.mode}</td>
-                          <td className="py-3 font-mono font-bold text-white">{session.wpm}</td>
-                          <td className="py-3 text-emerald-400 font-mono">{session.accuracy}%</td>
-                          <td className="py-3 text-purple-300 font-mono">{session.consistency}%</td>
-                          <td className="py-3 text-slate-400 text-xs">
+                <div className="divide-y divide-white/5">
+                  {recentSessions.map((session) => (
+                    <div
+                      key={session.id}
+                      className="py-3 flex items-center justify-between hover:bg-surface-container/50 px-2 rounded-xl transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-primary border border-white/5">
+                          <span className="material-symbols-outlined text-lg">
+                            {session.mode === 'lesson' ? 'school' : 'speed'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="font-headline text-xs sm:text-sm font-bold text-white uppercase block">
+                            {session.mode} SESSION
+                          </span>
+                          <span className="font-metric text-[10px] text-on-surface-variant">
                             {new Date(session.created_at).toLocaleDateString()}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <span className="font-metric text-sm sm:text-base font-extrabold text-primary">
+                            {session.wpm} <span className="text-[10px]">WPM</span>
+                          </span>
+                          <span className="font-metric text-[10px] text-secondary block font-bold">
+                            {session.accuracy}% ACC
+                          </span>
+                        </div>
+                        <span className="font-metric text-xs font-bold text-tertiary bg-tertiary/10 px-2 py-1 rounded-lg border border-tertiary/20">
+                          +{Math.max(10, Math.floor(session.wpm / 2))} XP
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
           </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );

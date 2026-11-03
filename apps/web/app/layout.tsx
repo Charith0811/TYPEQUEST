@@ -39,6 +39,19 @@ export default function RootLayout({
         <link rel="apple-touch-icon" sizes="180x180" href="/logo/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="apple-mobile-web-app-title" content="TYPEQUEST" />
+
+        {/* Stitch "Cyber Arcade Typist" Typography & Material Icons */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+          rel="stylesheet"
+        />
+
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -60,7 +73,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+      <body className="min-h-screen font-body antialiased selection:bg-indigo-500 selection:text-white bg-surface-container-lowest text-on-surface">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

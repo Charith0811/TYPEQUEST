@@ -17,6 +17,7 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -63,46 +64,57 @@ export default function SignupPage() {
       });
 
       if (authError) {
-        setError(authError.message);
+        if (authError.message.toLowerCase().includes('rate limit')) {
+          setError('Email rate limit exceeded. Supabase allows only a few emails per hour by default. To fix this immediately: In your Supabase Dashboard, go to Authentication > Providers > Email and toggle OFF "Confirm email".');
+        } else {
+          setError(authError.message);
+        }
         setLoading(false);
         return;
       }
 
       if (data.user) {
-        // Ensure profile row exists in Supabase profiles table
-        const { data: existingProfile } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('id', data.user.id)
-          .maybeSingle();
+        // Ensure profile row exists in Supabase profiles table (if session exists)
+        if (data.session) {
+          const { data: existingProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('id', data.user.id)
+            .maybeSingle();
 
-        if (!existingProfile) {
-          await supabase.from('profiles').insert({
-            id: data.user.id,
-            username: cleanUsername,
-            display_name: cleanDisplayName,
-            avatar_url: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanUsername)}`,
-            total_xp: 0,
-            current_streak: 0,
-            longest_streak: 0,
-            daily_goal: 15,
-          });
+          if (!existingProfile) {
+            await supabase.from('profiles').insert({
+              id: data.user.id,
+              username: cleanUsername,
+              display_name: cleanDisplayName,
+              avatar_url: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanUsername)}`,
+              total_xp: 0,
+              current_streak: 0,
+              longest_streak: 0,
+              daily_goal: 15,
+            });
 
-          await supabase.from('user_settings').insert({
-            user_id: data.user.id,
-            theme: 'dark',
-            keyboard_layout: 'qwerty',
-            sound_enabled: true,
-            notifications_enabled: true,
-            sound_profile: 'mechanical',
-            sound_volume: 0.6,
-            caret_style: 'line',
-          });
+            await supabase.from('user_settings').insert({
+              user_id: data.user.id,
+              theme: 'dark',
+              keyboard_layout: 'qwerty',
+              sound_enabled: true,
+              notifications_enabled: true,
+              sound_profile: 'mechanical',
+              sound_volume: 0.6,
+              caret_style: 'line',
+            });
+          }
         }
       }
 
       setSuccess(true);
-      setTimeout(() => router.push('/dashboard'), 1500);
+      // If email confirmation is enabled on Supabase, data.session is null
+      if (data.session) {
+        setTimeout(() => router.push('/dashboard'), 1500);
+      } else {
+        setNeedsEmailConfirmation(true);
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to create account. Please check your network and try again.');
       setLoading(false);
@@ -134,8 +146,24 @@ export default function SignupPage() {
           {success ? (
             <div className="text-center py-6">
               <CheckCircle2 className="h-12 w-12 text-emerald-400 mx-auto mb-3 animate-bounce" />
-              <h3 className="text-lg font-bold text-white">Account Created Successfully!</h3>
-              <p className="text-xs text-slate-400 mt-1">Initializing your clean quest dashboard...</p>
+              <h3 className="text-lg font-bold text-white">
+                {needsEmailConfirmation ? 'Check Your Email' : 'Account Created Successfully!'}
+              </h3>
+              <p className="text-xs text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
+                {needsEmailConfirmation
+                  ? `We've sent a verification link to ${email}. Please confirm your email before signing in.`
+                  : 'Initializing your clean quest dashboard...'}
+              </p>
+              {needsEmailConfirmation && (
+                <div className="mt-5">
+                  <Link
+                    href="/login"
+                    className="inline-block rounded-xl bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 text-xs font-bold text-white transition-colors"
+                  >
+                    Go to Sign In
+                  </Link>
+                </div>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSignup} className="space-y-4">
