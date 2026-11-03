@@ -41,8 +41,18 @@ export default function SettingsPage() {
     if (patch.theme) {
       if (patch.theme === 'dark') {
         document.documentElement.classList.add('dark');
-      } else {
+        try { localStorage.setItem('typequest_theme', 'dark'); } catch (e) {}
+      } else if (patch.theme === 'light') {
         document.documentElement.classList.remove('dark');
+        try { localStorage.setItem('typequest_theme', 'light'); } catch (e) {}
+      } else if (patch.theme === 'system') {
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        try { localStorage.removeItem('typequest_theme'); } catch (e) {}
       }
     }
 

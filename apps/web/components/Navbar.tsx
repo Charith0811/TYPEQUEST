@@ -23,11 +23,31 @@ import { getLevelProgress } from '@typequest/shared';
 export function Navbar() {
   const pathname = usePathname();
   const { user, profile, settings, updateSettings, isLoading } = useAuth();
+  const [currentTheme, setCurrentTheme] = React.useState<'dark' | 'light'>('dark');
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isDark = document.documentElement.classList.contains('dark');
+      setCurrentTheme(isDark ? 'dark' : 'light');
+    }
+  }, [settings]);
 
   const toggleTheme = async () => {
-    if (!settings) return;
-    const newTheme = settings.theme === 'dark' ? 'light' : 'dark';
-    await updateSettings({ theme: newTheme });
+    const isDark = document.documentElement.classList.contains('dark');
+    const newTheme = isDark ? 'light' : 'dark';
+    setCurrentTheme(newTheme);
+
+    if (newTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+      try { localStorage.setItem('typequest_theme', 'dark'); } catch (e) {}
+    } else {
+      document.documentElement.classList.remove('dark');
+      try { localStorage.setItem('typequest_theme', 'light'); } catch (e) {}
+    }
+
+    if (settings) {
+      await updateSettings({ theme: newTheme });
+    }
   };
 
   const toggleSound = async () => {
@@ -130,9 +150,9 @@ export function Navbar() {
           <button
             onClick={toggleTheme}
             className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
-            title="Toggle Theme"
+            title={currentTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            {settings?.theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {currentTheme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-500" />}
           </button>
 
           {/* Settings / Profile Link */}

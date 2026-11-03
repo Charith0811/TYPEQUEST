@@ -14,7 +14,29 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="min-h-screen bg-[#0B0F19] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('typequest_theme');
+                  if (saved === 'light') {
+                    document.documentElement.classList.remove('dark');
+                  } else if (saved === 'dark') {
+                    document.documentElement.classList.add('dark');
+                  } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    document.documentElement.classList.remove('dark');
+                  } else {
+                    document.documentElement.classList.add('dark');
+                  }
+                } catch(e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
