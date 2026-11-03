@@ -2,17 +2,49 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { getLevelProgress } from '@typequest/shared';
+import { TypingResult } from '@typequest/typing-engine';
 import { TypeQuestLogo } from './Logo';
 import { StreakModal } from './cyber/StreakModal';
+import { LevelCompletedModal } from './cyber/LevelCompletedModal';
+import { LevelUpModal } from './cyber/LevelUpModal';
+import { AchievementModal } from './cyber/AchievementModal';
+
+const sampleResult: TypingResult = {
+  metrics: {
+    grossWpm: 98,
+    netWpm: 94,
+    cpm: 470,
+    accuracy: 99.4,
+    totalKeystrokes: 422,
+    correctKeystrokes: 420,
+    incorrectKeystrokes: 2,
+    uncorrectedErrors: 0,
+    elapsedSeconds: 45,
+    remainingSeconds: 0,
+    consistency: 98,
+    progressPercentage: 100,
+  },
+  mode: 'lesson',
+  targetText: 'Cyber Arcade Telemetry Protocol',
+  completedAt: new Date().toISOString(),
+  passedRequirements: true,
+  keystrokeTimeline: [],
+  keyStats: {
+    Q: { key: 'Q', attempts: 44, errors: 0, accuracy: 100, averageLatencyMs: 18 },
+    Z: { key: 'Z', attempts: 28, errors: 0, accuracy: 100, averageLatencyMs: 22 },
+    ';': { key: ';', attempts: 38, errors: 0, accuracy: 100, averageLatencyMs: 20 },
+  },
+};
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, profile, settings, updateSettings, isLoading } = useAuth();
   const [currentTheme, setCurrentTheme] = useState<'dark' | 'light'>('dark');
-  const [showStreakModal, setShowStreakModal] = useState(false);
+  const [activeModal, setActiveModal] = useState<'completed' | 'levelup' | 'achievement' | 'streak' | null>(null);
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -62,13 +94,13 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/5 bg-surface-container-lowest/90 backdrop-blur-xl shadow-lg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          {/* Brand Logo */}
-          <div className="flex items-center gap-6">
+      <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0b0f19]/95 backdrop-blur-xl shadow-lg">
+        {/* Main Navbar Row */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-6 py-2.5">
+          {/* Left: Brand Logo & Main Nav */}
+          <div className="flex items-center gap-4 lg:gap-6">
             <TypeQuestLogo size="md" href="/dashboard" />
 
-            {/* Navigation Links */}
             <nav className="hidden lg:flex items-center gap-1">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
@@ -90,13 +122,71 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* User Telemetry & Quick Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Center / Stitch Screens Switcher (Directly matching Stitch Header in screenshots) */}
+          <div className="hidden xl:flex items-center gap-1 bg-[#121726] border border-white/10 p-1 rounded-2xl shadow-inner">
+            <button
+              onClick={() => setActiveModal('completed')}
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+                activeModal === 'completed'
+                  ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                  : 'text-on-surface-variant hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Level Completed
+            </button>
+
+            <button
+              onClick={() => setActiveModal('levelup')}
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+                activeModal === 'levelup'
+                  ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                  : 'text-on-surface-variant hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Level Up
+            </button>
+
+            <Link
+              href="/learn"
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+                pathname === '/learn'
+                  ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                  : 'text-on-surface-variant hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Next Unlocked
+            </Link>
+
+            <button
+              onClick={() => setActiveModal('achievement')}
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+                activeModal === 'achievement'
+                  ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                  : 'text-on-surface-variant hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Achievement
+            </button>
+
+            <button
+              onClick={() => setActiveModal('streak')}
+              className={`px-3 py-1 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all ${
+                activeModal === 'streak'
+                  ? 'btn-tactile-primary text-white shadow-tactile-primary'
+                  : 'text-on-surface-variant hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Daily Streak
+            </button>
+          </div>
+
+          {/* Right: User Telemetry & Quick Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             {profile && (
               <>
-                {/* Streak Pill (Click to open Daily Streak Celebration Modal) */}
+                {/* Streak Pill */}
                 <button
-                  onClick={() => setShowStreakModal(true)}
+                  onClick={() => setActiveModal('streak')}
                   className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-white/10 hover:border-tertiary/50 transition-colors cursor-pointer"
                   title="View Daily Streak Protocol"
                 >
@@ -189,14 +279,102 @@ export function Navbar() {
             ) : null}
           </div>
         </div>
+
+        {/* Mobile / Tablet Stitch Screens Switcher Row */}
+        <div className="xl:hidden flex items-center justify-between overflow-x-auto px-4 py-2 border-t border-white/5 gap-1.5 scrollbar-none bg-[#090d16]">
+          <button
+            onClick={() => setActiveModal('completed')}
+            className={`whitespace-nowrap px-2.5 py-1 rounded-lg font-headline text-[11px] font-bold uppercase ${
+              activeModal === 'completed'
+                ? 'bg-primary-container text-white'
+                : 'text-on-surface-variant hover:text-white'
+            }`}
+          >
+            Level Completed
+          </button>
+          <button
+            onClick={() => setActiveModal('levelup')}
+            className={`whitespace-nowrap px-2.5 py-1 rounded-lg font-headline text-[11px] font-bold uppercase ${
+              activeModal === 'levelup'
+                ? 'bg-primary-container text-white'
+                : 'text-on-surface-variant hover:text-white'
+            }`}
+          >
+            Level Up
+          </button>
+          <Link
+            href="/learn"
+            className={`whitespace-nowrap px-2.5 py-1 rounded-lg font-headline text-[11px] font-bold uppercase ${
+              pathname === '/learn'
+                ? 'bg-primary-container text-white'
+                : 'text-on-surface-variant hover:text-white'
+            }`}
+          >
+            Next Unlocked
+          </Link>
+          <button
+            onClick={() => setActiveModal('achievement')}
+            className={`whitespace-nowrap px-2.5 py-1 rounded-lg font-headline text-[11px] font-bold uppercase ${
+              activeModal === 'achievement'
+                ? 'bg-primary-container text-white'
+                : 'text-on-surface-variant hover:text-white'
+            }`}
+          >
+            Achievement
+          </button>
+          <button
+            onClick={() => setActiveModal('streak')}
+            className={`whitespace-nowrap px-2.5 py-1 rounded-lg font-headline text-[11px] font-bold uppercase ${
+              activeModal === 'streak'
+                ? 'bg-primary-container text-white'
+                : 'text-on-surface-variant hover:text-white'
+            }`}
+          >
+            Daily Streak
+          </button>
+        </div>
       </header>
 
-      {/* Daily Streak Celebration Modal Overlay */}
-      {showStreakModal && profile && (
+      {/* 1. Level Completed Screen Overlay */}
+      {activeModal === 'completed' && (
+        <LevelCompletedModal
+          result={sampleResult}
+          xpAwarded={475}
+          onRetry={() => setActiveModal(null)}
+          nextLessonHref="/learn"
+          lessonTitle="NEON MATRIX PROTOCOL"
+          levelNumber={24}
+        />
+      )}
+
+      {/* 2. Level Up Screen Overlay */}
+      {activeModal === 'levelup' && (
+        <LevelUpModal
+          level={19}
+          levelTitle="CYBER VELOCITY WIZARD"
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {/* 3. Achievement Unlock Screen Overlay */}
+      {activeModal === 'achievement' && (
+        <AchievementModal
+          title="SPEED OF LIGHT"
+          description="Sustained triple-digit typing velocity for over 60 seconds with 100% precision. The neural core has recognized your mastery over the tactile plane."
+          tier="LEGENDARY ACHIEVEMENT • TIER IV"
+          xpReward={500}
+          gemsReward={150}
+          titleUnlocked="Hypersonic Typist"
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {/* 4. Daily Streak Celebration Screen Overlay */}
+      {activeModal === 'streak' && (
         <StreakModal
-          streakDays={profile.current_streak}
+          streakDays={profile?.current_streak ? Math.max(15, profile.current_streak) : 15}
           streakFreezeActive={true}
-          onClose={() => setShowStreakModal(false)}
+          onClose={() => setActiveModal(null)}
         />
       )}
     </>

@@ -9,6 +9,38 @@ import { BrandedLoading } from '@/components/BrandedLoading';
 import { DataService } from '@/lib/data-service';
 import { useAuth } from '@/lib/auth-context';
 import { TactileButton } from '@/components/cyber/TactileButton';
+import { LevelCompletedModal } from '@/components/cyber/LevelCompletedModal';
+import { LevelUpModal } from '@/components/cyber/LevelUpModal';
+import { AchievementModal } from '@/components/cyber/AchievementModal';
+import { StreakModal } from '@/components/cyber/StreakModal';
+import { TypingResult } from '@typequest/typing-engine';
+
+const sampleResult: TypingResult = {
+  metrics: {
+    grossWpm: 98,
+    netWpm: 94,
+    cpm: 470,
+    accuracy: 99.4,
+    totalKeystrokes: 422,
+    correctKeystrokes: 420,
+    incorrectKeystrokes: 2,
+    uncorrectedErrors: 0,
+    elapsedSeconds: 45,
+    remainingSeconds: 0,
+    consistency: 98,
+    progressPercentage: 100,
+  },
+  mode: 'lesson',
+  targetText: 'Cyber Arcade Telemetry Protocol',
+  completedAt: new Date().toISOString(),
+  passedRequirements: true,
+  keystrokeTimeline: [],
+  keyStats: {
+    Q: { key: 'Q', attempts: 44, errors: 0, accuracy: 100, averageLatencyMs: 18 },
+    Z: { key: 'Z', attempts: 28, errors: 0, accuracy: 100, averageLatencyMs: 22 },
+    ';': { key: ';', attempts: 38, errors: 0, accuracy: 100, averageLatencyMs: 20 },
+  },
+};
 import {
   Profile,
   TypingSessionRecord,
@@ -26,6 +58,7 @@ export default function DashboardPage() {
   const [lessonProgress, setLessonProgress] = useState<Record<string, LessonProgress>>({});
   const [stage1Lessons, setStage1Lessons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeStitchModal, setActiveStitchModal] = useState<'completed' | 'levelup' | 'achievement' | 'streak' | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -77,6 +110,64 @@ export default function DashboardPage() {
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 w-full flex-1">
+        {/* Stitch UI Prototype Switcher Bar */}
+        <div className="mb-6 bg-[#121726] border border-primary/30 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-xl">palette</span>
+            <div>
+              <span className="font-metric text-[10px] font-bold text-primary uppercase tracking-widest block">
+                GOOGLE STITCH UI ARCHETYPE
+              </span>
+              <h2 className="font-headline text-xs sm:text-sm font-bold text-white uppercase">
+                Cyber Arcade Typist Screens
+              </h2>
+            </div>
+          </div>
+
+          {/* 5 Screen Switcher Buttons */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+            <button
+              onClick={() => setActiveStitchModal('completed')}
+              className="px-3 py-1.5 rounded-xl bg-surface-container-high border border-white/10 hover:border-primary/50 text-white font-headline text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 hover:scale-105 active:translate-y-0.5"
+            >
+              <span className="material-symbols-outlined text-sm text-secondary">verified</span>
+              Level Completed
+            </button>
+
+            <button
+              onClick={() => setActiveStitchModal('levelup')}
+              className="px-3 py-1.5 rounded-xl bg-surface-container-high border border-white/10 hover:border-primary/50 text-white font-headline text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 hover:scale-105 active:translate-y-0.5"
+            >
+              <span className="material-symbols-outlined text-sm text-primary">military_tech</span>
+              Level Up
+            </button>
+
+            <Link
+              href="/learn"
+              className="px-3 py-1.5 rounded-xl bg-surface-container-high border border-white/10 hover:border-secondary/50 text-white font-headline text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 hover:scale-105 active:translate-y-0.5"
+            >
+              <span className="material-symbols-outlined text-sm text-secondary">lock_open</span>
+              Next Unlocked
+            </Link>
+
+            <button
+              onClick={() => setActiveStitchModal('achievement')}
+              className="px-3 py-1.5 rounded-xl bg-surface-container-high border border-white/10 hover:border-tertiary/50 text-white font-headline text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 hover:scale-105 active:translate-y-0.5"
+            >
+              <span className="material-symbols-outlined text-sm text-tertiary">stars</span>
+              Achievement
+            </button>
+
+            <button
+              onClick={() => setActiveStitchModal('streak')}
+              className="px-3 py-1.5 rounded-xl bg-surface-container-high border border-white/10 hover:border-tertiary/50 text-white font-headline text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 hover:scale-105 active:translate-y-0.5"
+            >
+              <span className="material-symbols-outlined text-sm text-amber-400">local_fire_department</span>
+              Daily Streak
+            </button>
+          </div>
+        </div>
+
         {/* Welcome Cyber Hero Banner */}
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-surface-container-low via-surface-container to-primary/10 p-6 sm:p-8 mb-8 shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
@@ -408,6 +499,46 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Stitch UI Celebration Overlays */}
+        {activeStitchModal === 'completed' && (
+          <LevelCompletedModal
+            result={sampleResult}
+            xpAwarded={475}
+            onRetry={() => setActiveStitchModal(null)}
+            nextLessonHref="/learn"
+            lessonTitle="NEON MATRIX PROTOCOL"
+            levelNumber={24}
+          />
+        )}
+
+        {activeStitchModal === 'levelup' && (
+          <LevelUpModal
+            level={19}
+            levelTitle="CYBER VELOCITY WIZARD"
+            onClose={() => setActiveStitchModal(null)}
+          />
+        )}
+
+        {activeStitchModal === 'achievement' && (
+          <AchievementModal
+            title="SPEED OF LIGHT"
+            description="Sustained triple-digit typing velocity for over 60 seconds with 100% precision. The neural core has recognized your mastery over the tactile plane."
+            tier="LEGENDARY ACHIEVEMENT • TIER IV"
+            xpReward={500}
+            gemsReward={150}
+            titleUnlocked="Hypersonic Typist"
+            onClose={() => setActiveStitchModal(null)}
+          />
+        )}
+
+        {activeStitchModal === 'streak' && (
+          <StreakModal
+            streakDays={profile?.current_streak ? Math.max(15, profile.current_streak) : 15}
+            streakFreezeActive={true}
+            onClose={() => setActiveStitchModal(null)}
+          />
+        )}
       </main>
 
       <Footer />
